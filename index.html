@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernspiel Technisches Zeichnen</title>
+<meta name="claude:search" content="Ein Lernspiel zu den Grundlagen des Technischen Zeichnens im Look eines Zeichenblatts mit Rahmen, Zoneneinteilung und Schriftfeld als Punktetafel. Man erkennt Linienarten in einer Zeichnung, ordnet Ansichten nach Projektionsmethode 1 zu, trainiert Raumvorstellung mit gedrehten Körpern, markierten Flächen und fehlerhaften Dreitafelprojektionen, findet Bemaßungsfehler, rechnet mit Maßstäben und Papierformaten und lernt Schnitte und Gewinde. Ein IHK-Training bietet eigene Übungsaufgaben im Prüfungsstil zu Prüfungszeichnung, Passungen, Toleranzen, Werkstoffen und Normteilen. Quiz mit Punkten, Serienbonus und Note.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE    everyday learning game: clear, exact, a little playful
+   IDEA     a real drawing sheet: trimmed paper on millimetre paper, frame with zone grid and centring marks, title block as scoreboard
+   PICTURE  the drawing being studied, drawn large: line drawing, voxel bodies in isometric, dimensioned parts, sections
+   COLOUR   white sheet, black ink, blue pencil for correct, red pen for errors; night = dark CAD screen
+   TYPE     Barlow Semi Condensed (Normschrift feel) + Barlow
+   LAYOUT   laptop: drawing left, question right, title block bottom right; phone: question, drawing, answers */
+:root{color-scheme:light dark;--bg:light-dark(#fdf5ec,#0d1116);--g1:light-dark(rgba(222,110,50,.13),rgba(120,160,210,.06));--g2:light-dark(rgba(222,110,50,.28),rgba(120,160,210,.13));--paper:light-dark(#fff,#161b22);--ink:light-dark(#14171c,#e6ebf1);--soft:light-dark(#5b616b,#9aa5b2);--tint:light-dark(#f2f0ec,#212832);--blue:light-dark(#1b55c8,#7aa8ff);--okbg:light-dark(#e9f0fd,#19263d);--red:light-dark(#cf1f2b,#ff6b6b);--badbg:light-dark(#fdeaea,#361c21);--hov:light-dark(#d9700f,#ffb056);--fT:light-dark(#fff,#3b4757);--fF:light-dark(#dde5ee,#2b3542);--fL:light-dark(#b6c2d0,#1f2732);--mark:light-dark(#ffd23f,#d6a92a);--okf:light-dark(#a9c4f7,#34589c);--badf:light-dark(#f5a9ae,#7d2f37);--hovf:light-dark(#fde0b4,#6b4f25);--cond:'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif;--sans:'Barlow',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--g2) 1px,transparent 1px),linear-gradient(90deg,var(--g2) 1px,transparent 1px),linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px);background-size:50px 50px,50px 50px,10px 10px,10px 10px;color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip}
+button{font:inherit;color:inherit}
+svg .k{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:square}svg .t,svg .h,svg .c,svg .p{fill:none;stroke:var(--ink);stroke-width:1.1}
+svg .h{stroke-dasharray:7 3}svg .c{stroke-dasharray:16 3 2 3}svg .p{stroke-dasharray:16 3 2 3 2 3}
+svg .x{fill:var(--ink);stroke:none;font:500 16px var(--cond)}svg .ar,svg .dot{fill:var(--ink)}
+svg .hit{fill:none!important;stroke:transparent!important;stroke-width:14;pointer-events:stroke;cursor:pointer}svg .hitf{fill:transparent!important;stroke:none!important;pointer-events:all;cursor:pointer}
+svg .hk,svg .hk .t,svg .hk .k{stroke:var(--blue)}svg text.hk,svg .hk text,svg .hk.ar,svg .hk .ar,svg .dot.hk{fill:var(--blue)}
+svg .hb,svg .hb .t,svg .hb .k{stroke:var(--red)}svg text.hb,svg .hb text,svg .hb.ar,svg .hb .ar,svg .dot.hb{fill:var(--red)}
+svg .hv,svg .hv .t,svg .hv .k{stroke:var(--hov)}svg text.hv,svg .hv text,svg .hv.ar,svg .hv .ar,svg .dot.hv{fill:var(--hov)}svg text.hk,svg text.hb,svg text.hv{stroke:none}
+svg .fT{fill:var(--fT);stroke:var(--fT);stroke-width:.6}svg .fF{fill:var(--fF);stroke:var(--fF);stroke-width:.6}svg .fL{fill:var(--fL);stroke:var(--fL);stroke-width:.6}svg .ie{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+svg .va{fill:none;stroke:var(--red);stroke-width:2.2}svg .vh{fill:var(--red)}svg .vt{fill:var(--red);font:700 18px var(--cond)}svg .k.bar{fill:var(--tint)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.blatt{position:relative;max-width:1240px;margin:clamp(12px,3vw,40px) auto;padding:32px;background:var(--paper);box-shadow:0 0 0 1px light-dark(rgba(0,0,0,.08),rgba(255,255,255,.07)),0 18px 40px -24px rgba(0,0,0,.45)}
+.zn{position:absolute;display:flex;justify-content:space-around;font:500 13px/1 var(--cond);color:var(--soft);pointer-events:none}
+.zn.o{top:10px;left:32px;right:32px}.zn.u{bottom:10px;left:32px;right:32px}
+.zn.l,.zn.r{top:32px;bottom:32px;flex-direction:column;align-items:center}.zn.l{left:12px}.zn.r{right:12px}
+.mm{position:absolute;background:var(--ink)}.mm.o,.mm.u{left:calc(50% - 1.5px);width:3px;height:40px}.mm.o{top:0}.mm.u{bottom:0}
+.mm.l,.mm.r{top:calc(50% - 1.5px);height:3px;width:40px}.mm.l{left:0}.mm.r{right:0}
+.rahmen{border:2.5px solid var(--ink);padding:clamp(14px,2.4vw,28px);display:flex;flex-direction:column;gap:clamp(16px,2vw,24px)}
+@media(max-width:600px){.blatt{margin:0;padding:10px;box-shadow:none}.zn,.mm{display:none}}
+</style>
+<div class="blatt">
+<div class="zn o" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+<div class="zn u" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+<div class="zn l" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+<div class="zn r" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+<i class="mm o"></i><i class="mm u"></i><i class="mm l"></i><i class="mm r"></i>
+<div class="rahmen">
+
+<style>
+.kopf{display:grid;gap:16px 36px;align-items:end}
+@media(min-width:980px){.kopf{grid-template-columns:minmax(0,auto) minmax(0,1fr)}}
+h1{margin:0;font:700 clamp(34px,4.4vw,50px)/1.05 var(--cond);letter-spacing:-.01em}
+.sub{margin:6px 0 0;color:var(--soft);max-width:32ch}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1.5px solid var(--ink)}
+.tab{display:grid;gap:1px;align-content:start;text-align:left;padding:8px 12px;min-height:58px;background:var(--paper);border:0;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);cursor:pointer}
+.tab:nth-child(4n){border-right:0}.tab:nth-child(n+5){border-bottom:0}
+.tab .pos{font:500 13px/1.2 var(--cond);color:var(--soft)}.tab .tn{font:600 18px/1.15 var(--cond)}.tab .tb{font-size:13px;line-height:1.3;color:var(--soft)}
+.tab:hover{background:var(--tint)}.tab.on{background:var(--ink);color:var(--paper)}.tab.on .pos,.tab.on .tb{color:inherit;opacity:.78}
+.tab:focus-visible{outline:3px solid var(--blue);outline-offset:-4px}
+@media(max-width:600px){.tabs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.tab{flex:none;width:44%;scroll-snap-align:start;border-bottom:0!important;border-right:1px solid var(--ink)!important}}
+</style>
+<header class="kopf">
+ <div><h1>Normgerecht</h1><p class="sub">Das Lernspiel zu den Grundlagen des Technischen Zeichnens</p></div>
+ <nav class="tabs" id="tabs" aria-label="Stationen">
+  <button class="tab on" data-id="linien"><span class="pos">Pos. 1</span><span class="tn">Linienarten</span><span class="tb">Linien erkennen und deuten</span></button>
+  <button class="tab" data-id="ansichten"><span class="pos">Pos. 2</span><span class="tn">Ansichten</span><span class="tb">Vom Körper zur Zeichnung</span></button>
+  <button class="tab" data-id="raum"><span class="pos">Pos. 3</span><span class="tn">Raumvorstellung</span><span class="tb">Körper drehen, Flächen finden</span></button>
+  <button class="tab" data-id="bemassung"><span class="pos">Pos. 4</span><span class="tn">Bemaßung</span><span class="tb">Fehler finden, Regeln kennen</span></button>
+  <button class="tab" data-id="massstab"><span class="pos">Pos. 5</span><span class="tn">Maßstab &amp; Blatt</span><span class="tb">Rechnen, Formate, Schrift</span></button>
+  <button class="tab" data-id="schnitte"><span class="pos">Pos. 6</span><span class="tn">Schnitte &amp; Gewinde</span><span class="tb">Schraffur, Halbschnitt, Gewinde</span></button>
+  <button class="tab" data-id="ihk"><span class="pos">Pos. 7</span><span class="tn">IHK-Training</span><span class="tb">Aufgaben im Prüfungsstil</span></button>
+  <button class="tab" data-id="pruefung"><span class="pos">Gesamt</span><span class="tn">Prüfung</span><span class="tb">14 gemischte Fragen mit Note</span></button>
+ </nav>
+</header>
+
+<style>
+.spiel{display:grid;gap:16px 28px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"fig kopf" "fig body";grid-template-rows:auto 1fr}
+.fig{grid-area:fig;display:grid;place-items:center;border:1.5px solid var(--ink);padding:clamp(10px,2vw,22px);min-height:360px;background:var(--paper);align-self:start}
+.fig svg{display:block;max-width:100%;height:auto;max-height:470px}
+.fig.clk svg{cursor:crosshair}
+.qk{grid-area:kopf}.qb{grid-area:body;display:flex;flex-direction:column;gap:14px}
+.prog{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font:500 15px var(--cond);color:var(--soft)}
+.bars{display:flex;gap:4px;flex-wrap:wrap}.bars i{width:18px;height:9px;border:1.5px solid var(--soft)}
+.bars i.r{background:var(--blue);border-color:var(--blue)}.bars i.f{background:var(--red);border-color:var(--red)}.bars i.cur{border-color:var(--ink);background:var(--tint)}
+.frage{margin:8px 0 0;font:600 clamp(21px,2.3vw,26px)/1.2 var(--cond);text-wrap:balance}
+.hint{margin:6px 0 0;color:var(--soft);font-size:15px}
+.opts{display:grid;gap:10px}
+.opt{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 14px;text-align:left;background:var(--paper);border:1.5px solid var(--ink);cursor:pointer;font:500 16px/1.35 var(--sans)}
+.opt .lt{flex:none;display:grid;place-items:center;width:30px;height:30px;border:1.5px solid currentColor;font:600 15px var(--cond)}
+.opt:hover:not(:disabled){background:var(--tint)}.opt:disabled{cursor:default}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.opt.ok{border-color:var(--blue);background:var(--okbg);box-shadow:inset 0 0 0 1px var(--blue)}.opt.bad{border-color:var(--red);background:var(--badbg);box-shadow:inset 0 0 0 1px var(--red)}
+.opt.ok .lt,.opt.bad .lt{font-size:0;color:var(--paper)}.opt.ok .lt{background:var(--blue);border-color:var(--blue)}.opt.bad .lt{background:var(--red);border-color:var(--red)}
+.opt.ok .lt::after{content:'✓';font-size:18px}.opt.bad .lt::after{content:'✗';font-size:18px}
+.gopts{grid-template-columns:repeat(2,minmax(0,1fr))}.gopts.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt.gt{flex-direction:column;align-items:stretch;padding:36px 8px 8px;gap:6px}
+.opt.gt .lt{position:absolute;left:6px;top:6px;width:26px;height:26px}
+.opt.gt .ot{display:grid;place-items:center}.opt.gt svg{width:100%;height:auto;max-height:170px}.opt.gt svg.op{max-width:190px}
+.rl{display:none;font:500 14px/1.25 var(--cond);text-align:center;color:var(--soft)}.rv .rl{display:block}.opt.ok .rl{color:var(--blue)}.opt.bad .rl{color:var(--red)}
+.fb{border:1.5px solid var(--blue);padding:12px 16px;background:var(--okbg)}.fb.bad{border-color:var(--red);background:var(--badbg)}
+.fb p{margin:6px 0 0}.fb .vd{margin:0;font:600 20px var(--cond);color:var(--blue)}.fb.bad .vd{color:var(--red)}.fb .vd span{color:var(--ink);font-weight:500}
+.act{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:48px;padding:10px 24px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font:600 18px var(--cond);cursor:pointer}
+.btn:hover{background:var(--blue);border-color:var(--blue);color:#fff}.btn.alt{background:var(--paper);color:var(--ink)}.btn.alt:hover{color:#fff}
+svg .cell{fill:var(--paper);stroke:var(--soft);stroke-width:1.2;stroke-dasharray:5 4;cursor:pointer}svg .cv{fill:var(--tint);stroke:var(--ink);stroke-width:1.5}svg .x.sm{font-size:14px}
+svg .cell.hv{fill:var(--tint);stroke:var(--hov);stroke-dasharray:none}svg .cell.hk{fill:var(--okbg);stroke:var(--blue);stroke-width:2.5;stroke-dasharray:none}svg .cell.hb{fill:var(--badbg);stroke:var(--red);stroke-width:2.5;stroke-dasharray:none}
+svg .tr rect,svg .tr path,svg .tr circle{fill:none;stroke:var(--ink);stroke-width:1.6}svg .tr .fl{fill:var(--ink);stroke:none}
+svg .tfb{fill:var(--okbg);stroke:var(--blue);stroke-width:1.5}svg .tfw{fill:var(--tint);stroke:var(--ink);stroke-width:1.5}svg .hirow{fill:var(--okbg);stroke:var(--blue);stroke-width:1.5}
+svg .ie,svg .vl{pointer-events:none}svg .vc{fill:transparent;stroke:none}svg .fc{cursor:pointer}svg .mk{fill:var(--mark)!important;stroke:var(--mark)!important}
+svg .fc.hv{fill:var(--hovf);stroke:var(--hovf)}svg .fc.hk{fill:var(--okf);stroke:var(--okf)}svg .fc.hb{fill:var(--badf);stroke:var(--badf)}
+svg .vbox{fill:transparent;stroke:none;cursor:pointer}svg .vbox.hv{fill:var(--tint)}svg .vbox.hk{fill:var(--okbg);stroke:var(--blue);stroke-width:2}svg .vbox.hb{fill:var(--badbg);stroke:var(--red);stroke-width:2}
+svg .miss{fill:var(--tint);stroke:var(--soft);stroke-width:1.2;stroke-dasharray:5 4}svg .x.qm{font-size:34px;fill:var(--soft)}
+svg .x.sb{font-weight:600}svg .x.tl{font-size:12px}svg .x.xs{font-size:11.5px;fill:var(--soft)}
+@media(max-width:860px){.spiel{grid-template-columns:minmax(0,1fr);grid-template-areas:"kopf" "fig" "body";grid-template-rows:auto}.fig{min-height:0}}
+@media(max-width:420px){.opt.gt{padding-top:32px}.opt.gt .lt{width:22px;height:22px}}
+</style>
+<main class="spiel" id="spiel">
+ <div class="fig" id="fig" aria-live="polite"></div>
+ <div class="qk">
+  <div class="prog"><div class="bars" id="bars"></div><span id="pt">Frage 1 von 8</span></div>
+  <h2 class="frage" id="frage">Zeichnung wird geladen</h2>
+  <p class="hint" id="hint" hidden></p>
+ </div>
+ <div class="qb">
+  <div class="opts" id="opts"></div>
+  <div class="fb" id="fb" hidden></div>
+  <div class="act"><button class="btn" id="weiter" hidden>Weiter</button></div>
+ </div>
+</main>
+
+<style>
+.erg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 40px;align-items:start}
+.stp{display:grid;place-items:center;padding:8px}
+.stamp{width:min(230px,52vw);height:auto;animation:stamp .5s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes stamp{from{transform:scale(1.6) rotate(10deg);opacity:0}to{transform:none;opacity:1}}
+svg .st{fill:none;stroke:var(--red);stroke-width:4}svg .st2{stroke-width:1.6}
+svg .stt,svg .stn,svg .stw{fill:var(--red);text-anchor:middle;font-family:var(--cond)}svg .stt{font-size:22px;font-weight:700;letter-spacing:.08em}svg .stn{font-size:70px;font-weight:700}svg .stw{font-size:21px;font-weight:600}
+.kz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--ink);margin:14px 0 6px}
+.kz>div{padding:10px 14px;border-right:1px solid var(--ink)}.kz>div:last-child{border-right:0}
+.kz b{display:block;font:700 clamp(24px,3vw,34px)/1.1 var(--cond);white-space:nowrap}.kz span{font-size:14px;color:var(--soft)}
+.erg h3{font:600 20px var(--cond);margin:20px 0 8px}
+.rvl{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
+.rvl li{border:1px solid var(--soft);padding:10px 14px}.rvl p{margin:4px 0}.rvl .rq{font-weight:600}.rvl .re{color:var(--soft);font-size:15px}
+.perfekt{font:600 20px var(--cond);color:var(--blue)}
+@media(max-width:700px){.erg{grid-template-columns:minmax(0,1fr)}.kz>div{padding:8px 10px}}
+</style>
+<section class="erg" id="erg" hidden aria-live="polite"></section>
+
+<style>
+.fuss{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;margin-top:4px}
+.leg{margin:0;flex:1 1 280px;max-width:54ch;font-size:14px;color:var(--soft)}
+.sf{flex:0 1 560px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2.5px solid var(--ink)}
+.sf>div{padding:4px 8px 6px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.sf .lb{font:500 13px/1.2 var(--cond);color:var(--soft)}.sf b{font:600 18px/1.25 var(--cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf .w2{grid-column:span 2}.sf .e{border-right:0}.sf .l{border-bottom:0}.sf .sy{align-items:center}.sf .sy svg{width:60px;height:auto}
+@media(max-width:600px){.sf{flex-basis:100%}.sf b{font-size:16px}.sf>div{padding:3px 6px 5px}}
+</style>
+<footer class="fuss">
+ <p class="leg">Tasten 1 bis 5 wählen eine Antwort, Enter geht weiter. Jede richtige Antwort bringt 100 Punkte, jede weitere in Serie 20 Bonuspunkte mehr (bis +100). Ansichten und Rechenaufgaben werden bei jedem Durchgang neu erzeugt. Das IHK-Training enthält eigene Übungsaufgaben im Stil der Prüfung, keine Originalaufgaben.</p>
+ <div class="sf" id="sf" aria-label="Schriftfeld">
+  <div class="w2"><span class="lb">Benennung</span><b id="sfName">Linienarten</b></div>
+  <div class="w2 e"><span class="lb">Zeichnungsnummer</span><b id="sfNr">TZ-1-001</b></div>
+  <div><span class="lb">Blatt</span><b id="sfBlatt">1 / 8</b></div>
+  <div><span class="lb">Punkte</span><b id="sfPkt">0</b></div>
+  <div><span class="lb">Serie</span><b id="sfSer">–</b></div>
+  <div class="e"><span class="lb">Bestwert</span><b id="sfBest">–</b></div>
+  <div class="l"><span class="lb">Maßstab</span><b>1 : 1</b></div>
+  <div class="w2 l"><span class="lb">Datum</span><b id="sfDat">–</b></div>
+  <div class="e l sy" title="Projektionsmethode 1"><svg viewBox="0 0 116 60" aria-label="Symbol Projektionsmethode 1"><circle class="k" cx="30" cy="30" r="17"/><circle class="k" cx="30" cy="30" r="8"/><path class="k" d="M66,12L106,21V39L66,48Z"/><path class="c" d="M4,30H112M30,6V54"/></svg></div>
+ </div>
+</footer>
+
+</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=n=>Math.floor(Math.random()*n);
+const pick=a=>a[R(a.length)];
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const f=n=>Math.round(n*100)/100;
+const de=n=>String(f(n)).replace('.',',');
+const svg=(vb,inner,cls,z)=>{let wh='';if(z){const p=vb.split(' ').map(Number);wh=` width="${f(p[2]*z)}" height="${f(p[3]*z)}"`}return `<svg viewBox="${vb}"${wh} class="${cls||''}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`};
+let uid=0;
+
+/* ---------- Fragen-Bausteine ---------- */
+const norm=x=>typeof x==='string'?{h:x,l:''}:x;
+function mc(p,right,wrong,e,o={}){const all=[norm(right),...wrong.map(norm)];const ord=mix(all.map((_,i)=>i));
+ return {t:'mc',p,e,fig:o.fig||'',g:o.g||0,sub:o.sub||'',o:ord.map(i=>all[i]),a:ord.indexOf(0),ans:o.ans||all[0].l||all[0].h}}
+function ck(p,fig,keys,e,nm,o={}){return {t:'click',p,fig,a:keys,e,nm,nmd:o.nmd||'',ans:o.ans||'',fig2:o.fig2||'',sub:o.sub||'Klicke direkt in die Zeichnung.'}}
+function arr(x,y,dx,dy,k,len=10,w=2.3){const l=Math.hypot(dx,dy);dx/=l;dy/=l;const bx=x-dx*len,by=y-dy*len;
+ return `<path class="ar"${k?` data-k="${k}"`:''} d="M${f(x)},${f(y)}L${f(bx-dy*w)},${f(by+dx*w)}L${f(bx+dy*w)},${f(by-dx*w)}Z"/>`}
+
+/* ---------- Station 1: Linienarten ---------- */
+const LN={
+ kante:{q:'eine sichtbare Kante',n:'sichtbare Kante (breite Volllinie)',e:'Breite Volllinie: Sie zeichnet sichtbare Kanten und Umrisse, bei Liniengruppe 0,5 also 0,5 mm breit.'},
+ verdeckt:{q:'eine verdeckte Kante',n:'verdeckte Kante (schmale Strichlinie)',e:'Schmale Strichlinie: Sie zeigt verdeckte Kanten. Hier ist es die Wand der Durchgangsbohrung im Inneren der Grundplatte.'},
+ mitte:{q:'eine Mittellinie',n:'Mittellinie (schmale Strichpunktlinie)',e:'Schmale Strichpunktlinie: Mittellinien und Symmetrieachsen. Sie ragt etwas über die Körperkanten hinaus und beginnt und endet mit einem Strich.'},
+ mhl:{q:'eine Maßhilfslinie',n:'Maßhilfslinie (schmale Volllinie)',e:'Schmale Volllinie: Die Maßhilfslinie führt von der Kante weg und ragt etwa 1 bis 2 mm über die Maßlinie hinaus.'},
+ ml:{q:'eine Maßlinie',n:'Maßlinie (schmale Volllinie mit Maßpfeilen)',e:'Schmale Volllinie mit Maßpfeilen. Sie liegt parallel zur bemaßten Strecke zwischen zwei Maßhilfslinien.'},
+ schraff:{q:'die Schraffur einer Schnittfläche',n:'Schraffur (schmale Volllinien unter 45°)',e:'Schmale Volllinien unter 45°: Die Schraffur zeigt, wo die gedachte Schnittebene durch Material geht. Hier ist die Buchse geschnitten.'},
+ bruch:{q:'die Bruchlinie',n:'Bruchlinie (schmale Freihandlinie)',e:'Schmale Freihandlinie: Die Grundplatte ist rechts abgebrochen dargestellt, weil der Rest für die Zeichnung nichts Neues zeigt.'},
+ angr:{q:'die Linie, die ein angrenzendes Teil zeigt',n:'angrenzendes Teil (schmale Strich-Zweipunktlinie)',e:'Schmale Strich-Zweipunktlinie: Sie zeigt den Umriss eines Nachbarteils, das nicht zum Werkstück gehört.'},
+ hinweis:{q:'die Hinweislinie',n:'Hinweislinie (schmale Volllinie mit Punkt)',e:'Schmale Volllinie. Endet sie in einer Fläche, bekommt sie einen Punkt, an einer Kante einen Pfeil und an einer Maßlinie gar nichts.'},
+ mzd:{q:'die Maßzahl eines Durchmessers',n:'die Maßzahl ⌀50',e:'Das Zeichen ⌀ steht vor jeder Durchmesserangabe. Hier gibt es den Außendurchmesser der Buchse an.'}
+};
+const NM={kante:'eine sichtbare Kante',verdeckt:'eine verdeckte Kante',mitte:'eine Mittellinie',mhl:'eine Maßhilfslinie',ml:'eine Maßlinie',schraff:'die Schraffur',bruch:'die Bruchlinie',angr:'den Umriss eines angrenzenden Teils',hinweis:'die Hinweislinie',mz:'eine Maßzahl ohne Durchmesser',mzd:'die Durchmesser-Maßzahl'};
+function linienFig(){
+ const V=[],H=[],HF=[],HT=[];
+ const add=(d,c,k)=>{V.push(`<path class="${c}" data-k="${k}" d="${d}"/>`);H.push(`<path class="hit" data-k="${k}" d="${d}"/>`)};
+ const tx=(x,y,s,k,rot,anc)=>V.push(`<text class="x" data-k="${k}" x="${x}" y="${y}" text-anchor="${anc||'middle'}"${rot?` transform="rotate(${rot} ${x} ${y})"`:''}>${s}</text>`);
+ const hr=(A,x,y,w,h,k)=>A.push(`<rect class="hitf" data-k="${k}" x="${x}" y="${y}" width="${w}" height="${h}"/>`);
+ const id='cw'+(++uid);let hatch='';for(let c=520;c<=780;c+=7)hatch+=`M${c-250},250L${c-130},130`;
+ V.push(`<clipPath id="${id}"><rect x="390" y="140" width="140" height="25"/><rect x="390" y="215" width="140" height="25"/></clipPath><path class="t" data-k="schraff" clip-path="url(#${id})" d="${hatch}"/>`);
+ hr(HF,390,140,140,25,'schraff');hr(HF,390,215,140,25,'schraff');
+ add('M290,140H70V240H290','k','kante');add('M390,140H530V165H390Z','k','kante');add('M390,215H530V240H390Z','k','kante');
+ add('M170,140V240','h','verdeckt');add('M210,140V240','h','verdeckt');
+ add('M190,128V250','c','mitte');add('M376,190H544','c','mitte');
+ add('M290,140C282,158 298,172 290,190C283,206 297,222 290,240','t','bruch');
+ add('M110,140V92H270V140','p','angr');
+ add('M70,140H37','t','mhl');add('M70,240H37','t','mhl');add('M70,240V274','t','mhl');add('M190,250V274','t','mhl');
+ add('M530,140H570','t','mhl');add('M530,240H570','t','mhl');add('M390,240V274','t','mhl');add('M530,240V274','t','mhl');
+ add('M42,140V240','t','ml');V.push(arr(42,140,0,-1,'ml'),arr(42,240,0,1,'ml'));
+ add('M70,270H190','t','ml');V.push(arr(70,270,-1,0,'ml'),arr(190,270,1,0,'ml'));
+ add('M566,140V240','t','ml');V.push(arr(566,140,0,-1,'ml'),arr(566,240,0,1,'ml'));
+ add('M390,270H530','t','ml');V.push(arr(390,270,-1,0,'ml'),arr(530,270,1,0,'ml'));
+ tx(35,190,'50','mz',-90);hr(HT,21,174,16,32,'mz');
+ tx(130,265,'60','mz');hr(HT,118,251,24,17,'mz');
+ tx(460,265,'70','mz');hr(HT,448,251,24,17,'mz');
+ tx(560,190,'⌀50','mzd',-90);hr(HT,546,166,16,48,'mzd');
+ add('M420,152L396,112H344','t','hinweis');V.push('<circle class="dot" data-k="hinweis" cx="420" cy="152" r="3"/>');
+ tx(346,107,'Buchse','hinweis',0,'start');hr(HT,344,93,50,17,'hinweis');
+ return svg('0 84 600 200',V.join('')+HF.join('')+H.join('')+HT.join(''),'lz',1.6)}
+function sample(c){const d=c==='f'?'M12,22C40,8 62,34 92,20S142,8 172,22S222,34 248,20':'M12,22H248';return svg('0 0 260 44',`<path class="${c==='f'?'t':c}" d="${d}"/>`,'smp',1.7)}
+function musterFig(){const y=[34,74,114,154];return svg('0 0 320 186',['k','t','h','c'].map((k,i)=>`<path class="${k}" d="M24,${y[i]}H296"/>`).join(''),'mu',1.4)}
+const LMC=[
+ ()=>mc('Was stellt diese Linie dar?','Verdeckte Kanten und Umrisse',['Mittellinien und Symmetrieachsen','Maßlinien','Bruchkanten'],'Das ist eine schmale Strichlinie. Sie zeigt Kanten, die aus der Blickrichtung verdeckt sind.',{fig:sample('h')}),
+ ()=>mc('Was stellt diese Linie dar?','Mittellinien, Symmetrieachsen und Lochkreise',['Verdeckte Kanten','Umrisse angrenzender Teile','Schnittflächen'],'Die schmale Strichpunktlinie kennzeichnet Mittellinien und Symmetrieachsen. Sie beginnt und endet mit einem Strich.',{fig:sample('c')}),
+ ()=>mc('Was stellt diese Linie dar?','Umrisse angrenzender Teile und Endstellungen beweglicher Teile',['Mittellinien','Verdeckte Kanten','Den Gewindegrund'],'Die schmale Strich-Zweipunktlinie zeigt, was nicht zum Werkstück selbst gehört: angrenzende Teile, Grenzstellungen beweglicher Teile oder den Umriss des Rohteils.',{fig:sample('p')}),
+ ()=>mc('Was stellt diese Linie dar?','Bruchkanten und die Grenze von Ausbrüchen',['Sichtbare Kanten von Gussteilen','Gewindeausläufe','Schweißnähte'],'Die schmale Freihandlinie begrenzt abgebrochene oder ausgebrochene Bereiche. Im CAD nimmt man dafür oft die Zickzacklinie.',{fig:sample('f')}),
+ ()=>mc('Welche Linienbreiten gehören zur Liniengruppe 0,5?','Breit 0,5 mm, schmal 0,25 mm',['Breit 0,5 mm, schmal 0,35 mm','Breit 0,7 mm, schmal 0,5 mm','Breit 1,0 mm, schmal 0,5 mm'],'Breite und schmale Linien stehen im Verhältnis 2 : 1. Die Liniengruppe nennt die Breite der breiten Linie.'),
+ ()=>mc('Eine sichtbare Kante und eine Mittellinie fallen zusammen. Was zeichnest du?','Die sichtbare Kante (breite Volllinie)',['Die Mittellinie (Strichpunktlinie)','Beide Linien dicht nebeneinander','Keine von beiden'],'Bei sich deckenden Linien gilt die Rangfolge: sichtbare Kanten, verdeckte Kanten, Schnittebenen, Mittellinien, Schwerpunktlinien, Maßhilfslinien.'),
+ ()=>mc('Wie werden Lichtkanten (gerundete Übergänge) dargestellt?','Als schmale Volllinie, die kurz vor den Umrissen endet',['Als breite Volllinie bis an die Umrisse','Als schmale Strichlinie','Gar nicht'],'Lichtkanten deuten gerundete Übergänge an. Die schmale Volllinie endet mit kleinem Abstand vor den Körperkanten.'),
+ ()=>mc('Mit welcher Linienart zeichnest du Maßlinien, Maßhilfslinien und Schraffuren?','Schmale Volllinie',['Breite Volllinie','Schmale Strichlinie','Schmale Strichpunktlinie'],'Alles, was zur Bemaßung und Schraffur gehört, ist schmale Volllinie. So treten die breiten Körperkanten deutlich hervor.')
+];
+
+/* ---------- Station 2: Ansichten (Körper aus Würfeln) ---------- */
+const SHAPES=[
+ [["####","####","####"],["#...","#...","#..."],["#...","#...","#..."]],
+ [["####","####","####"],["###.","###.","###."],["##..","##..","##.."]],
+ [["####","####","####"],["#..#","#..#","#..#"]],
+ [["###","###"],["#.#","#.#"],["###","###"]],
+ [["#..#","#..#"],["####","####"]],
+ [["###","###","###"],["#..","###","###"]],
+ [["###","###","###"],["...","###","###"],["...","...","###"]],
+ [["###","###","###"],["###","#.#","###"]],
+ [["###","###","###"],["###","...","###"]],
+ [[".##.",".##."],[".##.",".##."],["####","####"]],
+ [["##.","##."],[".#.",".#."],[".##",".##"]],
+ [["####","####","####"],["##..","##..","...."]],
+ [["###","###","###"],["#..","#..","###"],["#..","#..","###"]],
+ [["###","###","###"],["...",".#.","..."],["...",".#.","..."]],
+ [["####","####"],["#..#","#..."],["##..","#..."]],
+ [[".#.","###",".#."],[".#.","###",".#."]],
+ [["####","####"],["#..#","...."],["#..#","...."]],
+ [["####","####","####"],["....","##..","###."],["....","....","#..."]],
+ [["####","####","####"],["##.#","##.#","##.#"],["#...","#...","#..."]],
+ [["###","###","###"],["###","...","###"],["###","###","###"]],
+ [["###","###","###"],["##.","###","###"],["#..","##.","###"]],
+ [["#..#","....","#..#"],["#..#","....","#..#"],["####","####","####"]]
+];
+const mirror=L=>L.map(ly=>ly.map(r=>[...r].reverse().join('')));
+function vox(L){const W=L[0][0].length,D=L[0].length,H=L.length;return {W,D,H,f:(x,y,z)=>x>=0&&y>=0&&z>=0&&x<W&&y<D&&z<H&&L[z][y][x]==='#'}}
+const VIEWS={
+ front:v=>({U:v.W,V:v.H,N:v.D,g:(u,w,d)=>v.f(u,d,v.H-1-w)}),
+ top:v=>({U:v.W,V:v.D,N:v.H,g:(u,w,d)=>v.f(u,v.D-1-w,v.H-1-d)}),
+ left:v=>({U:v.D,V:v.H,N:v.W,g:(u,w,d)=>v.f(d,v.D-1-u,v.H-1-w)}),
+ right:v=>({U:v.D,V:v.H,N:v.W,g:(u,w,d)=>v.f(v.W-1-d,u,v.H-1-w)}),
+ bottom:v=>({U:v.W,V:v.D,N:v.H,g:(u,w,d)=>v.f(u,w,d)})
+};
+const LBL={front:'Vorderansicht',top:'Draufsicht',left:'Seitenansicht von links',right:'Seitenansicht von rechts',bottom:'Untersicht'};
+function proj(vw){const {U,V,N,g}=vw;
+ const G=(u,w,d)=>u>=0&&w>=0&&d>=0&&u<U&&w<V&&d<N&&g(u,w,d);
+ const F=(u,w)=>{for(let d=0;d<N;d++)if(G(u,w,d))return d;return 1e9};
+ const seg=(a1,b1,a2,b2)=>{const m=Math.min(F(a1,b1),F(a2,b2));let r=0;
+  for(let j=0;j<=N;j++){const c0=G(a1,b1,j-1),c1=G(a2,b2,j-1),c2=G(a1,b1,j),c3=G(a2,b2,j);const n=c0+c1+c2+c3;
+   if(n===1||n===3||(n===2&&((c0&&c3)||(c1&&c2)))){if(j<=m)return 2;r=1}}
+  return r};
+ const lines=[];
+ for(let u=0;u<=U;u++){let st=0,ty=0;for(let w=0;w<=V;w++){const t=w<V?seg(u-1,w,u,w):0;if(t!==ty){if(ty)lines.push({x1:u,y1:st,x2:u,y2:w,t:ty});st=w;ty=t}}}
+ for(let w=0;w<=V;w++){let st=0,ty=0;for(let u=0;u<=U;u++){const t=u<U?seg(u,w-1,u,w):0;if(t!==ty){if(ty)lines.push({x1:st,y1:w,x2:u,y2:w,t:ty});st=u;ty=t}}}
+ return {U,V,lines}}
+const sig=P=>P.U+'x'+P.V+':'+P.lines.map(l=>[l.x1,l.y1,l.x2,l.y2,l.t].join(',')).sort().join(';');
+const flipP=(P,vert)=>({U:P.U,V:P.V,lines:P.lines.map(l=>vert?{x1:l.x1,x2:l.x2,y1:P.V-l.y2,y2:P.V-l.y1,t:l.t}:{x1:P.U-l.x2,x2:P.U-l.x1,y1:l.y1,y2:l.y2,t:l.t})});
+function drawP(P,s,ox,oy){let h='',k='';for(const l of P.lines){const d=`M${f(ox+l.x1*s)},${f(oy+l.y1*s)}L${f(ox+l.x2*s)},${f(oy+l.y2*s)}`;if(l.t===2)k+=d;else h+=d}
+ return (h?`<path class="h" d="${h}"/>`:'')+(k?`<path class="k" d="${k}"/>`:'')}
+function tiles(Ps,s=26){const pad=12,U=Math.max(...Ps.map(P=>P.U)),V=Math.max(...Ps.map(P=>P.V)),W=U*s+pad*2,H=V*s+pad*2;
+ return Ps.map(P=>svg(`0 0 ${W} ${H}`,drawP(P,s,pad+(U-P.U)*s/2,pad+(V-P.V)*s/2),'vw'))}
+const FACES=[
+ ['fT',[0,0,1],p=>[[p[0],p[1],p[2]+1],[p[0]+1,p[1],p[2]+1],[p[0]+1,p[1]+1,p[2]+1],[p[0],p[1]+1,p[2]+1]],[[0,-1,0],[1,0,0],[0,1,0],[-1,0,0]]],
+ ['fF',[0,-1,0],p=>[[p[0],p[1],p[2]],[p[0]+1,p[1],p[2]],[p[0]+1,p[1],p[2]+1],[p[0],p[1],p[2]+1]],[[0,0,-1],[1,0,0],[0,0,1],[-1,0,0]]],
+ ['fL',[-1,0,0],p=>[[p[0],p[1],p[2]],[p[0],p[1]+1,p[2]],[p[0],p[1]+1,p[2]+1],[p[0],p[1],p[2]+1]],[[0,0,-1],[0,1,0],[0,0,1],[0,-1,0]]]
+];
+function iso(L,Lu,arrow,fk){
+ const v=vox(L),c=0.8660254,pts=[];
+ const Pp=(x,y,z)=>{const p=[f((x-y)*c*Lu),f(-(x+y)*0.5*Lu-z*Lu)];pts.push(p);return p};
+ const F=q=>v.f(q[0],q[1],q[2]),add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+ const cubes=[];for(let z=0;z<v.H;z++)for(let y=0;y<v.D;y++)for(let x=0;x<v.W;x++)if(v.f(x,y,z))cubes.push([x,y,z]);
+ cubes.sort((a,b)=>(b[0]+b[1]-b[2])-(a[0]+a[1]-a[2]));
+ let out='';
+ for(const p of cubes)for(const [cl,n,cor,tg] of FACES){
+  if(F(add(p,n)))continue;
+  const cs=cor(p).map(q=>Pp(q[0],q[1],q[2]));
+  const o=fk?fk(cl,p):null;out+=`<path class="${cl}${o&&o.m?' mk':''}${o&&o.k?' fc':''}"${o&&o.k?` data-k="${o.k}"`:''} d="M${cs.join('L')}Z"/>`;
+  let e='';tg.forEach((t,i)=>{const q=add(p,t);if(F(q)&&!F(add(q,n)))return;e+=`M${cs[i]}L${cs[(i+1)%4]}`});
+  if(e)out+=`<path class="ie" d="${e}"/>`}
+ if(arrow){const a1=Pp(v.W/2,-2.4,v.H/2),a2=Pp(v.W/2,-0.25,v.H/2);
+  out+=`<path class="va" d="M${a1}L${a2}"/>`+arr(a2[0],a2[1],a2[0]-a1[0],a2[1]-a1[1],'',13,4.5).replace('class="ar"','class="vh"')+`<text class="vt" x="${f(a1[0]+6)}" y="${f(a1[1]+20)}">V</text>`;
+  pts.push([a1[0]+22,a1[1]+24])}
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ return {inner:out,x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}}
+function isoSet(list,Lu,z,arrow=true){const ds=list.map(x=>iso(x,Lu,arrow));const w=Math.max(...ds.map(d=>d.x1-d.x0))+24,h=Math.max(...ds.map(d=>d.y1-d.y0))+24;
+ return ds.map(d=>svg(`${f((d.x0+d.x1-w)/2)} ${f((d.y0+d.y1-h)/2)} ${f(w)} ${f(h)}`,d.inner,'iso',z))}
+function threeViews(L){const v=vox(L),s=40,pad=16,gap=34,Fv=proj(VIEWS.front(v)),Tv=proj(VIEWS.top(v)),Lv=proj(VIEWS.left(v));
+ const W=pad*2+Fv.U*s+gap+Lv.U*s,H=pad*2+Fv.V*s+gap+Tv.V*s;
+ return svg(`0 0 ${W} ${H}`,drawP(Fv,s,pad,pad)+drawP(Lv,s,pad+Fv.U*s+gap,pad)+drawP(Tv,s,pad,pad+Fv.V*s+gap),'tv',1.1)}
+const VE={top:'Die Draufsicht ist der Blick von oben. Sie zeigt Breite und Tiefe und liegt bei Projektionsmethode 1 unter der Vorderansicht. Die Vorderseite des Körpers zeigt dabei nach unten.',
+ left:'Die Seitenansicht von links ist der Blick von links. Sie zeigt Tiefe und Höhe und liegt bei Projektionsmethode 1 rechts neben der Vorderansicht. Die Vorderseite des Körpers liegt dabei rechts.',
+ front:'Die Vorderansicht ist der Blick in Pfeilrichtung V. Sie zeigt Breite und Höhe und ist die Hauptansicht, nach der sich alle anderen Ansichten richten.',
+ right:'Die Seitenansicht von rechts ist der Blick von rechts. Bei Projektionsmethode 1 liegt sie links neben der Vorderansicht, die Vorderseite liegt darin links.',
+ bottom:'Die Untersicht ist der Blick von unten. Bei Projektionsmethode 1 liegt sie über der Vorderansicht, die Vorderseite liegt darin oben.',
+ back:'Die Rückansicht ist der Blick von hinten. Links und rechts sind gegenüber der Vorderansicht vertauscht.'};
+function viewOpts(L,kind){
+ const v=vox(L),get=n=>proj(VIEWS[n](v)),C=get(kind);
+ const prin=mix(Object.keys(LBL).filter(n=>n!==kind));
+ const cands=prin.slice(0,2).map(n=>({l:LBL[n],P:get(n)}));
+ if(C.lines.some(l=>l.t===1))cands.push({l:LBL[kind]+' ohne verdeckte Kanten',P:{U:C.U,V:C.V,lines:C.lines.filter(l=>l.t===2)}});
+ cands.push(...prin.slice(2).map(n=>({l:LBL[n],P:get(n)})));
+ cands.push({l:LBL[kind]+', gespiegelt',P:flipP(C,kind==='top')});
+ const seen=new Set([sig(C)]),ds=[];
+ for(const c of cands){if(ds.length===3)break;const k=sig(c.P);if(!seen.has(k)){seen.add(k);ds.push(c)}}
+ let guard=0;while(ds.length<3&&guard++<40){const o=proj(VIEWS[kind](vox(pick(SHAPES))));const k=sig(o);if(!seen.has(k)){seen.add(k);ds.push({l:LBL[kind]+' eines anderen Körpers',P:o})}}
+ return {C,ds}}
+const hidTxt=C=>C.lines.some(l=>l.t===1)?' Kanten, die man aus dieser Richtung nicht sieht, werden als Strichlinie gezeichnet.':'';
+function viewQ(kind){
+ const L=pick(SHAPES),{C,ds}=viewOpts(L,kind),tl=tiles([C,...ds.map(d=>d.P)]);
+ return mc(`Welche Zeichnung ist die <strong>${LBL[kind]}</strong> dieses Körpers?`,{h:tl[0],l:LBL[kind]},ds.map((d,i)=>({h:tl[i+1],l:d.l})),VE[kind]+hidTxt(C),{fig:isoSet([L],40,1.2)[0],g:2,sub:'Der rote Pfeil V zeigt die Blickrichtung für die Vorderansicht.',ans:LBL[kind]})}
+function bodyQ(){
+ const L=pick(SHAPES),s3=x=>{const v=vox(x);return ['front','top','left'].map(n=>sig(proj(VIEWS[n](v)))).join('|')};
+ const M=mirror(L),seen=new Set([s3(L)]),ds=[];
+ for(const x of [M,...mix(SHAPES.filter(y=>y!==L))]){if(ds.length===2)break;const k=s3(x);if(!seen.has(k)){seen.add(k);ds.push(x)}}
+ const im=isoSet([L,...ds],20);
+ return mc('Zu welchem Körper gehören diese drei Ansichten?',{h:im[0],l:'passt'},ds.map((x,i)=>({h:im[i+1],l:x===M?'gespiegelter Körper':'anderer Körper'})),'Prüfe Ansicht für Ansicht: Die Vorderansicht oben links zeigt Breite und Höhe, die Draufsicht darunter Breite und Tiefe, die Seitenansicht von links rechts daneben Tiefe und Höhe. Strichlinien verraten verdeckte Formen.',{fig:threeViews(L),g:3,sub:'Die Ansichten sind nach Projektionsmethode 1 angeordnet. Der Pfeil V zeigt die Blickrichtung der Vorderansicht.',ans:'der Körper, dessen Ansichten alle drei passen'})}
+function placeFig(rev){const s=96,g=8,o=4,C=[['nw',0,0],['n',1,0],['ne',2,0],['w',0,1],['e',2,1],['sw',0,2],['s',1,2],['se',2,2]];
+ const LB={n:['Untersicht'],s:['Draufsicht'],e:['Seitenansicht','von links'],w:['Seitenansicht','von rechts']};
+ let h=C.map(([k,cx,cy])=>`<rect class="cell" data-k="${k}" x="${o+cx*(s+g)}" y="${o+cy*(s+g)}" width="${s}" height="${s}"/>`).join('');
+ const P=proj(VIEWS.front(vox(SHAPES[1]))),cs=16,m=o+s+g;
+ h+=`<rect class="cv" x="${m}" y="${m}" width="${s}" height="${s}"/>`+drawP(P,cs,m+(s-P.U*cs)/2,m+(s-P.V*cs)/2+8)+`<text class="x sm" x="${m+7}" y="${m+17}">Vorderansicht</text>`;
+ if(rev)for(const [k,cx,cy] of C)if(LB[k])LB[k].forEach((t,i)=>{h+=`<text class="x sm" text-anchor="middle" x="${o+cx*(s+g)+s/2}" y="${f(o+cy*(s+g)+s/2+(i-(LB[k].length-1)/2)*18+5)}">${t}</text>`});
+ return svg(`0 0 ${3*s+2*g+2*o} ${3*s+2*g+2*o}`,h,'pl',1.25)}
+function placeQ(){const kind=pick(['top','bottom','left','right']),pos={top:'s',bottom:'n',left:'e',right:'w'};
+ const NMp={n:'das Feld oben',s:'das Feld unten',e:'das Feld rechts',w:'das Feld links',ne:'das Feld oben rechts',nw:'das Feld oben links',se:'das Feld unten rechts',sw:'das Feld unten links'};
+ const where={s:'unter der Vorderansicht',n:'über der Vorderansicht',e:'rechts neben der Vorderansicht',w:'links neben der Vorderansicht'};
+ return ck(`Projektionsmethode 1: Wohin gehört die <strong>${LBL[kind]}</strong>?`,placeFig(false),[pos[kind]],'Bei Methode 1 liegt jede Ansicht auf der Seite gegenüber ihrer Blickrichtung: Draufsicht unter, Untersicht über der Vorderansicht, Seitenansicht von links rechts daneben und Seitenansicht von rechts links daneben.',NMp,{fig2:placeFig(true),ans:where[pos[kind]],sub:'Die Vorderansicht steht in der Mitte. Klicke auf ein Feld.'})}
+function projSym(first){const t=first?'M66,12L106,21V39L66,48Z':'M66,21L106,12V48L66,39Z';
+ return svg('0 0 116 60',`<circle class="k" cx="30" cy="30" r="17"/><circle class="k" cx="30" cy="30" r="8"/><path class="k" d="${t}"/><path class="c" d="M4,30H112M30,6V54"/>`,'op')}
+const AMC=[
+ ()=>{const v=pick([['Vorderansicht','Breite und Höhe'],['Draufsicht','Breite und Tiefe'],['Seitenansicht','Höhe und Tiefe']]);return mc(`Welche Maße des Werkstücks erkennst du in der ${v[0]}?`,v[1],['Breite und Höhe','Breite und Tiefe','Höhe und Tiefe','Nur die Höhe'].filter(x=>x!==v[1]),'Jede Ansicht zeigt zwei der drei Hauptmaße: Vorderansicht Breite und Höhe, Draufsicht Breite und Tiefe, Seitenansicht Höhe und Tiefe.')},
+ ()=>mc('Unter welchem Winkel zur Waagerechten verlaufen in der isometrischen Projektion die Breiten- und Tiefenkanten?','30°',['45°','7° und 42°','15°'],'In der Isometrie steigen beide Achsen unter 30° nach rechts und nach links an. Alle Kanten werden unverkürzt gezeichnet.'),
+ ()=>mc('Wie zeichnest du in der Kabinettprojektion die Tiefenkanten?','Unter 45°, auf die Hälfte verkürzt',['Unter 30°, unverkürzt','Unter 45°, unverkürzt','Waagerecht, auf die Hälfte verkürzt'],'Die Vorderansicht bleibt unverzerrt, die Tiefe läuft unter 45° schräg nach hinten und wird halbiert. So wirkt der Körper nicht zu lang.'),
+ ()=>mc('Welche Achswinkel hat die dimetrische Projektion?','7° und 42°',['30° und 30°','15° und 45°','0° und 45°'],'Die Breite läuft unter 7°, die Tiefe unter 42° an. Die Tiefenkanten werden dabei auf die Hälfte verkürzt.'),
+ ()=>mc('Welches Symbol im Schriftfeld steht für Projektionsmethode 1?',{h:projSym(true),l:'Methode 1 (E)'},[{h:projSym(false),l:'Methode 3 (A)'}],'Das Symbol zeigt einen Kegelstumpf in zwei Ansichten. Bei Methode 1 zeigt das breite Ende des Kegelstumpfs zu den Kreisen, bei Methode 3 das schmale.',{g:2}),
+ ()=>mc('Welche Ansicht wählst du als Vorderansicht?','Die Ansicht, die die Form am deutlichsten zeigt',['Immer die Ansicht mit der größten Fläche','Die Seite mit den meisten verdeckten Kanten','Immer die Ansicht von oben'],'Die Vorderansicht ist die Hauptansicht. Man wählt sie so, dass möglichst viel von der Form sichtbar ist und wenige verdeckte Kanten entstehen.'),
+ ()=>mc('Wo liegt bei Projektionsmethode 1 die Seitenansicht von links?','Rechts neben der Vorderansicht',['Links neben der Vorderansicht','Über der Vorderansicht','Unter der Draufsicht'],'Bei Methode 1 liegt jede Ansicht gegenüber ihrer Blickrichtung. Was man von links sieht, steht rechts.')
+];
+
+/* ---------- Station 3: Bemaßung ---------- */
+const ERR={
+ unten:{n:'Maßzahl unter der Maßlinie',k:['d1'],e:'Die Maßzahl gehört über die Maßlinie, sodass man sie von unten lesen kann.'},
+ lese:{n:'Maßzahl von links lesbar',k:['d2'],e:'Senkrechte Maße liest man von rechts: Die Maßzahl steht links neben der Maßlinie und läuft von unten nach oben.'},
+ einheit:{n:'Einheit mm eingetragen',k:['d3'],e:'Millimeter sind die Standardeinheit und werden nicht hingeschrieben. Nur andere Einheiten, etwa Grad, stehen dabei.'},
+ dm:{n:'Durchmesserzeichen fehlt',k:['d7'],e:'Vor jede Durchmesserangabe gehört das Zeichen ⌀, auch wenn der Kreis in der Ansicht zu sehen ist.'},
+ nah:{n:'Maßlinie zu nah an der Kante',k:['d3'],e:'Die Maßlinie klebt fast an der Körperkante. Üblich sind etwa 10 mm Abstand zur Kante und etwa 7 mm zwischen parallelen Maßlinien.'},
+ reihe:{n:'großes Maß innen, kleines außen',k:['d1','d5'],e:'Kleinere Maße gehören nach innen, größere nach außen. Sonst kreuzt eine Maßhilfslinie die Maßlinie, wie hier.'},
+ kette:{n:'geschlossene Maßkette',k:['d1','d5','d8'],e:'Die Kette ist geschlossen: 20 + 60 = 80. Jedes Maß darf nur einmal festgelegt sein, eines der drei Maße muss weg.'},
+ kante:{n:'Körperkante als Maßlinie',k:['d4'],e:'Körperkanten dürfen keine Maßlinien sein. Das Maß gehört mit Maßhilfslinien nach außen.'},
+ mitte:{n:'Mittellinie als Maßlinie',k:['d5'],e:'Mittellinien dürfen nicht als Maßlinien dienen. Sie dürfen aber nach außen verlängert und als Maßhilfslinien genutzt werden.'}
+};
+const DNM={d1:'das Maß 80',d2:'das Maß 45',d3:'das Maß 30',d4:'das Maß 28',d5:'das Maß 20',d6:'das Maß 24',d7:'die Durchmesserangabe',d8:'das Maß 60'};
+function dimFig(err){
+ const k=3.6,X=x=>f((x+30)*k),Y=y=>f((66-y)*k);
+ const L=(x1,y1,x2,y2,c)=>`<path class="${c||'t'}" d="M${X(x1)},${Y(y1)}L${X(x2)},${Y(y2)}"/>`;
+ const D={d1:{h:1,a:0,b:80,e1:0,e2:0,l:-17,t:'80'},d5:{h:1,a:0,b:20,e1:0,e2:0,l:-10,t:'20'},d2:{a:0,b:45,e1:0,e2:0,l:-17,t:'45'},d6:{a:0,b:24,e1:0,e2:0,l:-10,t:'24'},d3:{a:0,b:30,e1:80,e2:80,l:90,t:'30'},d4:{h:1,a:52,b:80,e1:45,e2:30,l:55,t:'28'}};
+ let d7t='⌀14';
+ if(err==='unten')D.d1.below=1;
+ if(err==='lese')D.d2.rot=90;
+ if(err==='einheit')D.d3.t='30 mm';
+ if(err==='dm')d7t='14';
+ if(err==='nah')D.d3.l=82.5;
+ if(err==='reihe'){D.d1.l=-10;D.d5.l=-17}
+ if(err==='kette')D.d8={h:1,a:20,b:80,e1:0,e2:0,l:-10,t:'60'};
+ if(err==='kante')D.d4={h:1,a:52,b:80,l:30,t:'28',no:1};
+ if(err==='mitte')D.d5={h:1,a:0,b:20,l:24,t:'20',no:1};
+ const tw=s=>s.length*2.3+2;
+ const g=(key,o)=>{let s='',hit='';
+  if(o.h){const sg=o.no?0:(o.l<Math.min(o.e1,o.e2)?-1:1);
+   if(!o.no)s+=L(o.a,o.e1,o.a,o.l+sg*2)+L(o.b,o.e2,o.b,o.l+sg*2);
+   s+=L(o.a,o.l,o.b,o.l)+arr(X(o.a),Y(o.l),-1,0)+arr(X(o.b),Y(o.l),1,0);
+   const m=(o.a+o.b)/2,ty=o.below?o.l-4.6:o.l+1.2;
+   s+=`<text class="x" x="${X(m)}" y="${Y(ty)}" text-anchor="middle">${o.t}</text>`;
+   hit=`<path class="hit" style="stroke-width:16" d="M${X(o.a)},${Y(o.l)}L${X(o.b)},${Y(o.l)}"/><rect class="hitf" x="${X(m-tw(o.t)/2)}" y="${Y(ty+4.2)}" width="${f(tw(o.t)*k)}" height="${f(5.4*k)}"/>`;
+  }else{const sg=o.l<Math.min(o.e1,o.e2)?-1:1;
+   s+=L(o.e1,o.a,o.l+sg*2,o.a)+L(o.e2,o.b,o.l+sg*2,o.b)+L(o.l,o.a,o.l,o.b)+arr(X(o.l),Y(o.a),0,1)+arr(X(o.l),Y(o.b),0,-1);
+   const m=(o.a+o.b)/2,r=o.rot===90,tx=r?o.l+1.2:o.l-1.2;
+   s+=`<text class="x" x="${X(tx)}" y="${Y(m)}" text-anchor="middle" transform="rotate(${r?90:-90} ${X(tx)} ${Y(m)})">${o.t}</text>`;
+   hit=`<path class="hit" style="stroke-width:16" d="M${X(o.l)},${Y(o.a)}L${X(o.l)},${Y(o.b)}"/><rect class="hitf" x="${X(r?o.l:o.l-5.4)}" y="${Y(m+tw(o.t)/2)}" width="${f(5.4*k)}" height="${f(tw(o.t)*k)}"/>`}
+  return `<g class="dm" data-k="${key}">${s}${hit}</g>`};
+ const q=Math.SQRT1_2,p1=[20+7*q,24+7*q],p2=[20-7*q,24-7*q],e=[20+15*q,24+15*q];
+ const g7=`<g class="dm" data-k="d7">`+L(p2[0],p2[1],e[0],e[1])+L(e[0],e[1],e[0]+8.5,e[1])+arr(X(p1[0]),Y(p1[1]),1,-1)+arr(X(p2[0]),Y(p2[1]),-1,1)+`<text class="x" x="${X(e[0]+.8)}" y="${Y(e[1]+1.2)}">${d7t}</text><path class="hit" d="M${X(p2[0])},${Y(p2[1])}L${X(e[0])},${Y(e[1])}H${X(e[0]+8.5)}"/><rect class="hitf" x="${X(e[0])}" y="${Y(e[1]+5.4)}" width="${f(9*k)}" height="${f(5.4*k)}"/></g>`;
+ const part=`<path class="k" d="M${X(0)},${Y(0)}L${X(80)},${Y(0)}L${X(80)},${Y(30)}L${X(52)},${Y(30)}L${X(52)},${Y(45)}L${X(0)},${Y(45)}Z"/><circle class="k" cx="${X(20)}" cy="${Y(24)}" r="${f(7*k)}"/>`+L(0,24,30,24,'c')+L(20,0,20,34,'c');
+ return svg('0 0 468 335',part+Object.keys(D).map(key=>g(key,D[key])).join('')+g7,'dz',1.35)}
+function errQ(id){return ck('In dieser Bemaßung steckt ein Fehler. Klicke auf das Maß, das nicht normgerecht ist.',dimFig(id),ERR[id].k,ERR[id].e,DNM,{ans:ERR[id].n,sub:'Klicke auf eine Maßlinie oder Maßzahl.'})}
+const BMC=[
+ ()=>mc('In welcher Einheit gelten Maßzahlen, bei denen keine Einheit steht?','Millimeter',['Zentimeter','Meter','Zoll'],'Längen stehen in technischen Zeichnungen in Millimetern. Die Einheit wird nicht hingeschrieben.'),
+ ()=>mc('Wo steht die Maßzahl?','Über der Maßlinie, lesbar von unten oder von rechts',['Unter der Maßlinie, lesbar von oben','In einer Lücke der Maßlinie, lesbar von links','Am Ende der Maßhilfslinie'],'Die Maßzahl steht etwas über der Maßlinie. Waagerechte Maße liest man von unten, senkrechte von rechts.'),
+ ()=>mc('Welcher Abstand ist zwischen Körperkante und erster Maßlinie üblich?','Etwa 10 mm',['Etwa 2 mm','Etwa 4 mm','Etwa 25 mm'],'Etwa 10 mm zur Körperkante und etwa 7 mm zwischen parallelen Maßlinien halten die Zeichnung lesbar.'),
+ ()=>mc('Wie weit ragt die Maßhilfslinie über die Maßlinie hinaus?','Etwa 1 bis 2 mm',['Gar nicht','Etwa 5 mm','Etwa 10 mm'],'Die Maßhilfslinie endet kurz hinter der Maßlinie, etwa 1 bis 2 mm.'),
+ ()=>mc('Welche Angabe beschreibt eine Kugel mit 20 mm Durchmesser?','S⌀20',['⌀20','K20','R20'],'S steht für Sphäre, also Kugel: S⌀ für den Kugeldurchmesser, SR für den Kugelradius.'),
+ ()=>mc('Was bedeutet die Angabe □12?','Quadratische Form mit 12 mm Seitenlänge',['Eine Fläche von 12 mm²','Ein Würfel mit 12 cm Kantenlänge','Ein Rechteck von 12 × 24 mm'],'Das Quadratzeichen zeigt eine quadratische Form. Dann genügt ein Maß statt zwei.'),
+ ()=>mc('Wie ordnest du parallele Maße an?','Kleine Maße innen, große Maße außen',['Große Maße innen, kleine außen','Alle Maße auf einer Linie','Beliebig, Hauptsache vollständig'],'So kreuzen sich Maßhilfslinien und Maßlinien nicht.'),
+ ()=>mc('Solltest du Maße an verdeckte Kanten setzen?','Möglichst nicht, besser dort, wo die Kante sichtbar ist',['Ja, das ist üblich','Ja, mit gestrichelter Maßlinie','Nur in der Draufsicht'],'Maße an verdeckten Kanten sind schlecht lesbar. Man bemaßt dort, wo die Form sichtbar ist, notfalls in einem Schnitt.'),
+ ()=>mc('Wie oft wird ein Maß in einer Zeichnung eingetragen?','Genau einmal',['In jeder Ansicht einmal','Zweimal zur Kontrolle','So oft wie möglich'],'Jedes Maß steht nur einmal in der Zeichnung, und zwar in der Ansicht, in der die Form am deutlichsten zu sehen ist.'),
+ ()=>mc('Was steht vor der Maßzahl eines Radius?','R',['r','⌀','Rad'],'Radien bekommen ein großes R vor die Maßzahl, zum Beispiel R8. Die Maßlinie hat nur einen Pfeil, am Kreisbogen.')
+];
+
+/* ---------- Station 4: Maßstab & Blatt ---------- */
+const SC=[[1,2],[1,5],[1,10],[1,20],[2,1],[5,1],[10,1]];
+const ms=s=>`${s[0]} : ${s[1]}`;
+function uniq(right,c,n=3){const out=[];for(const x of c){if(Number.isFinite(x)&&x>0&&x!==right&&!out.includes(x))out.push(x);if(out.length===n)break}return out}
+function scaleFig(top,bot,a,b){const r=a/b,mx=290;let wt=mx,wb=mx*r;if(wb>mx){wb=mx;wt=mx/r}
+ const x0=160,bar=(y,w,t,lab)=>`<text class="x" x="10" y="${y+20}">${lab}</text><rect class="k bar" x="${x0}" y="${y}" width="${f(Math.max(w,3))}" height="28"/><path class="t" d="M${x0},${y-3}V${y-24}M${f(x0+w)},${y-3}V${y-24}M${x0},${y-19}H${f(x0+w)}"/>`+arr(x0,y-19,-1,0,'',8,2)+arr(f(x0+w),y-19,1,0,'',8,2)+`<text class="x" text-anchor="middle" x="${f(x0+Math.max(w,40)/2)}" y="${y-24}">${t}</text>`;
+ return svg('0 0 470 176',bar(56,wt,top,'Werkstück')+bar(134,wb,bot,`Zeichnung ${a} : ${b}`),'sc',1.3)}
+function formatFig(){const s=0.3,Rr=(x,y,w,h,l,fs)=>`<rect class="t" x="${f(x*s)}" y="${f(y*s)}" width="${f(w*s)}" height="${f(h*s)}"/><text class="x" text-anchor="middle" x="${f((x+w/2)*s)}" y="${f((y+h/2)*s+fs*.35)}" style="font-size:${fs}px">${l}</text>`;
+ const w1=594.5,h2=420.5,w3=297.25,h4=210.25,w5=148.6;
+ return svg(`-4 -4 ${f(1189*s+8)} ${f(841*s+34)}`,Rr(0,0,w1,841,'A1',30)+Rr(w1,0,w1,h2,'A2',26)+Rr(w1,h2,w3,h2,'A3',22)+Rr(w1+w3,h2,w3,h4,'A4',18)+Rr(w1+w3,h2+h4,w5,h4,'A5',15)+Rr(w1+w3+w5,h2+h4,w3-w5,h4,'A6',13)+`<rect class="k" x="0" y="0" width="${f(1189*s)}" height="${f(841*s)}"/><text class="x" x="0" y="${f(841*s+24)}">A0 ist das ganze Blatt</text>`,'fm',1.3)}
+function calcDrawn(){const s=pick(SC),[a,b]=s;let real,dr;if(a===1){dr=pick([12,15,18,24,30,36,40,45,60]);real=dr*b}else{real=pick([3,4,5,6,8,12,15]);dr=real*a}
+ const w=uniq(dr,[f(real*b/a),real,f(dr*2),f(dr/2),dr+10]);
+ return mc(`Ein Werkstück ist <strong>${de(real)} mm</strong> lang. Wie lang zeichnest du es im Maßstab <strong>${ms(s)}</strong>?`,`${de(dr)} mm`,w.map(x=>`${de(x)} mm`),`Zeichnungsmaß = wahres Maß × ${a} : ${b}, also ${de(real)} mm × ${a} : ${b} = ${de(dr)} mm. ${a===1?`Bei 1 : ${b} wird alles ${b}-mal kleiner.`:`Bei ${a} : 1 wird alles ${a}-mal größer.`}`,{fig:scaleFig(`${de(real)} mm`,'?',a,b)})}
+function calcReal(){const s=pick(SC),[a,b]=s;let real,dr;if(a===1){dr=pick([8,12,15,20,24,30,36,45]);real=dr*b}else{real=pick([2,3,4,5,6,8,12]);dr=real*a}
+ const w=uniq(real,[dr,f(dr*a/b),f(real*2),f(real/2)]);
+ return mc(`Auf einer Zeichnung im Maßstab <strong>${ms(s)}</strong> ist eine Kante <strong>${de(dr)} mm</strong> lang. Wie lang ist sie am Werkstück?`,`${de(real)} mm`,w.map(x=>`${de(x)} mm`),`Rückwärts rechnen: wahres Maß = Zeichnungsmaß × ${b} : ${a} = ${de(dr)} mm × ${b} : ${a} = ${de(real)} mm.`,{fig:scaleFig('?',`${de(dr)} mm`,a,b)})}
+function nennmass(){const s=pick([[1,2],[1,5],[2,1]]),[a,b]=s,L=pick([80,120,150,240,360]);
+ return mc(`Eine Kante ist am Werkstück <strong>${L} mm</strong> lang und wird im Maßstab <strong>${ms(s)}</strong> gezeichnet. Welche Maßzahl trägst du ein?`,`${L}`,[de(L*a/b),de(L*b/a)],'Eingetragen wird immer das wahre Maß des Werkstücks (Nennmaß), egal in welchem Maßstab gezeichnet wird. Der Maßstab steht im Schriftfeld.',{fig:scaleFig(`${L} mm`,'Maßzahl?',a,b)})}
+function chooseScale(){const F=[[1,1],[1,2],[1,5],[1,10],[1,20]],L=pick([300,400,450,600,750,900,1200]),Pz=pick([150,180,200,250]);
+ const bi=F.findIndex(([a,b])=>L*a/b<=Pz);
+ const idx=[bi,bi-1,bi+1,bi+2<F.length?bi+2:bi-2].filter((x,i,ar)=>x>=0&&x<F.length&&ar.indexOf(x)===i);
+ return mc(`Ein Bauteil ist <strong>${L} mm</strong> lang. Auf dem Blatt hast du <strong>${Pz} mm</strong> Platz. Welcher genormte Maßstab passt am besten?`,ms(F[bi]),idx.slice(1).map(i=>ms(F[i])),`Gesucht ist der größte Maßstab, bei dem das Teil noch passt. ${F.map(s=>`${ms(s)} ergibt ${de(L*s[0]/s[1])} mm`).join(', ')}.`)}
+const FM=[['A0',841,1189],['A1',594,841],['A2',420,594],['A3',297,420],['A4',210,297],['A5',148,210]];
+const fm=x=>`${x[1]} × ${x[2]} mm`;
+function fmtQ(){const i=R(FM.length),x=FM[i],nb=[i-1,i+1,i+2,i-2].filter(j=>j>=0&&j<FM.length);
+ const e='DIN A0 hat genau 1 m² Fläche. Halbiert man die längere Seite, entsteht das nächste Format: A0, A1, A2 und so weiter.';
+ if(R(2))return mc(`Welche Maße hat ein Blatt <strong>DIN ${x[0]}</strong>?`,fm(x),[...nb.slice(0,2).map(j=>fm(FM[j])),`${Math.round(x[1]/50)*50} × ${Math.round(x[2]/50)*50} mm`],e);
+ return mc(`Welches Format misst <strong>${fm(x)}</strong>?`,`DIN ${x[0]}`,nb.slice(0,3).map(j=>`DIN ${FM[j][0]}`),e)}
+function fmtCount(){const [i,j]=pick([[1,4],[2,4],[3,5],[0,4],[1,3],[0,3]]),n=2**(j-i);
+ return mc(`Wie viele Blätter <strong>DIN A${j}</strong> ergeben zusammen ein Blatt <strong>DIN A${i}</strong>?`,String(n),[2,4,8,16,32].filter(x=>x!==n).slice(0,3).map(String),`Jeder Formatschritt halbiert das Blatt. Von A${i} bis A${j} sind es ${j-i} Schritte, also ${Array(j-i).fill(2).join(' × ')} = ${n}.`)}
+const fmtArea=()=>mc('Welche Fläche hat ein Blatt DIN A0?','1 m²',['0,5 m²','2 m²','0,84 m²'],'A0 misst 841 × 1189 mm, das ist (gerundet) genau ein Quadratmeter. Aus ihm entstehen alle anderen A-Formate.');
+const fmtRatio=()=>mc('Welches Seitenverhältnis haben alle A-Formate?','1 : √2 (etwa 1 : 1,414)',['2 : 3','3 : 4','1 : 2'],'Nur bei 1 : √2 bleibt das Seitenverhältnis beim Halbieren gleich. Deshalb lässt sich eine A3-Zeichnung ohne Verzerrung auf A4 verkleinern.');
+const schriftQ=()=>mc('Welche Schrifthöhen sind nach ISO 3098 genormt?','2,5 – 3,5 – 5 – 7 mm',['2 – 3 – 4 – 5 mm','3 – 4 – 6 – 8 mm','2,5 – 3 – 3,5 – 4 mm'],'Die genormten Höhen wachsen jeweils um den Faktor √2, wie die A-Formate. Für Maßzahlen nimmt man meist 3,5 mm.');
+const vergrQ=()=>mc('Welcher dieser Maßstäbe ist eine Vergrößerung?','5 : 1',['1 : 5','1 : 1','1 : 50'],'Bei Vergrößerungen steht die größere Zahl vorn. 5 : 1 heißt: 1 mm am Werkstück wird 5 mm auf dem Papier.');
+const feldQ=()=>R(2)?mc('Wo liegt das Schriftfeld auf einer technischen Zeichnung?','Rechts unten',['Links oben','Rechts oben','Unten in der Mitte'],'Das Schriftfeld sitzt rechts unten in der Zeichenfläche. Auch wenn man das Blatt auf A4 faltet, bleibt es sichtbar.'):mc('Was gehört ins Schriftfeld?','Benennung, Zeichnungsnummer, Maßstab, Name und Datum',['Alle Maße des Werkstücks','Die Lage der Schnittverläufe','Die Linienbreite jeder einzelnen Linie'],'Das Schriftfeld enthält die Verwaltungsdaten der Zeichnung, zum Beispiel nach DIN EN ISO 7200. Maße gehören in die Ansichten.');
+
+/* ---------- Station 5: Schnitte & Gewinde ---------- */
+function hatchPath(x0,y0,x1,y1,st){let d='';for(let c=x0+y0;c<=x1+y1;c+=st)d+=`M${c-y1},${y1}L${c-y0},${y0}`;return d}
+function halbFig(){const id='ch'+(++uid);
+ return svg('0 0 300 180',`<clipPath id="${id}"><rect x="60" y="115" width="180" height="25"/></clipPath><path class="t" clip-path="url(#${id})" d="${hatchPath(60,115,240,140,8)}"/><path class="k" d="M60,90V40H240V90M60,115V140H240V115M60,115H240"/><path class="c" d="M44,90H256"/>`,'hs',1.5)}
+function hatchOpt(type){const id='co'+(++uid);let d='';
+ if(type==='0'){for(let y=21;y<65;y+=7)d+=`M15,${y}H105`}else d=hatchPath(15,15,105,65,7);
+ const cls=type==='b'?'k':type==='h'?'h':'t';
+ return svg('0 0 120 80',`<clipPath id="${id}"><rect x="15" y="15" width="90" height="50"/></clipPath><path class="${cls}" style="stroke-linecap:butt" clip-path="url(#${id})" d="${d}"/><rect class="k" x="15" y="15" width="90" height="50"/>`,'op')}
+function threadOpt(v){const a=r=>`M45,${45-r}A${r},${r} 0 1 0 ${45+r},45`;
+ const m={A:`<circle class="k" cx="45" cy="45" r="28"/><path class="t" d="${a(23)}"/>`,B:`<circle class="k" cx="45" cy="45" r="28"/><circle class="t" cx="45" cy="45" r="23"/>`,C:`<path class="t" d="${a(28)}"/><circle class="k" cx="45" cy="45" r="23"/>`,D:`<circle class="k" cx="45" cy="45" r="28"/><circle class="h" cx="45" cy="45" r="23"/>`};
+ return svg('0 0 90 90',m[v]+'<path class="c" d="M8,45H82M45,8V82"/>','op')}
+const SMC=[
+ ()=>mc('Wie heißt diese Darstellung?','Halbschnitt',['Vollschnitt','Teilschnitt (Ausbruch)','Profilschnitt'],'Eine Hälfte als Ansicht, die andere geschnitten: Halbschnitt. Er passt zu symmetrischen Teilen, weil man Außen- und Innenform zugleich sieht.',{fig:halbFig()}),
+ ()=>mc('Ein Teil mit waagerechter Mittellinie wird im Halbschnitt gezeichnet. Welche Hälfte wird üblicherweise geschnitten?','Die untere Hälfte',['Die obere Hälfte','Egal, beide sind gleich üblich','Die linke Hälfte'],'Bei waagerechter Mittellinie schneidet man unten, bei senkrechter rechts. In der ungeschnittenen Hälfte zeichnet man keine verdeckten Kanten.'),
+ ()=>mc('Welche Schraffur ist normgerecht?',{h:hatchOpt('t'),l:'45°, schmale Linien'},[{h:hatchOpt('b'),l:'45°, breite Linien'},{h:hatchOpt('0'),l:'waagerecht'},{h:hatchOpt('h'),l:'45°, Strichlinien'}],'Schnittflächen werden mit schmalen Volllinien unter 45° zur Achse oder zum Hauptumriss schraffiert.',{g:2}),
+ ()=>mc('Zwei geschnittene Teile liegen aneinander. Wie schraffierst du sie?','In unterschiedlicher Richtung oder mit anderem Abstand',['Beide genau gleich','Nur das größere Teil','Mit breiten Volllinien'],'So erkennt man die Trennfuge. Ein und dasselbe Teil wird dagegen in allen Schnitten gleich schraffiert.'),
+ ()=>mc('Welche Teile werden in Längsrichtung nicht geschnitten dargestellt?','Wellen, Schrauben, Stifte und Rippen',['Gehäuse und Deckel','Buchsen und Naben','Rohre und Hülsen'],'Vollkörper ohne Innenform würden im Schnitt nichts Neues zeigen. Wellen, Bolzen, Schrauben, Stifte, Passfedern und Rippen bleiben im Längsschnitt ungeschnitten.'),
+ ()=>mc('Wie wird der Schnittverlauf gekennzeichnet?','Schmale Strichpunktlinie mit breiten Enden, Pfeilen und Großbuchstaben',['Breite Volllinie mit Kleinbuchstaben','Schmale Strichlinie mit Ziffern','Freihandlinie ohne Bezeichnung'],'Pfeile zeigen die Blickrichtung, Großbuchstaben benennen den Schnitt, zum Beispiel A–A.'),
+ ()=>mc('Außengewinde, Blick auf die Stirnseite: Welche Darstellung ist richtig?',{h:threadOpt('A'),l:'Gewindegrund als schmaler ¾-Kreis'},[{h:threadOpt('B'),l:'Gewindegrund als voller Kreis'},{h:threadOpt('C'),l:'so zeichnet man ein Innengewinde'},{h:threadOpt('D'),l:'Gewindegrund gestrichelt'}],'Beim Außengewinde ist der Außendurchmesser eine breite Volllinie. Der Gewindegrund (Kerndurchmesser) ist ein schmaler Dreiviertelkreis.',{g:2}),
+ ()=>mc('Womit zeichnest du die Gewindebegrenzung, also das Ende des nutzbaren Gewindes?','Breite Volllinie',['Schmale Volllinie','Strichpunktlinie','Freihandlinie'],'Die sichtbare Gewindebegrenzung wird breit gezeichnet. Der Gewindegrund dagegen ist eine schmale Volllinie.'),
+ ()=>mc('Womit wird ein Teilschnitt (Ausbruch) begrenzt?','Schmale Freihandlinie oder Zickzacklinie',['Breite Volllinie','Strich-Zweipunktlinie','Strichlinie'],'Der Ausbruch zeigt nur einen kleinen Bereich im Schnitt. Seine Grenze ist eine schmale Freihand- oder Zickzacklinie.'),
+ ()=>mc('Was passiert mit verdeckten Kanten in einer Schnittdarstellung?','Sie werden in der Regel weggelassen',['Sie werden breit nachgezogen','Sie werden mitschraffiert','Sie werden immer gezeichnet'],'Der Schnitt soll die Innenform klar zeigen. Verdeckte Kanten zeichnet man nur, wenn sie zum Verständnis nötig sind.')
+];
+
+/* ---------- Station 3: Raumvorstellung ---------- */
+VIEWS.back=v=>({U:v.W,V:v.H,N:v.D,g:(u,w,d)=>v.f(v.W-1-u,v.D-1-d,v.H-1-w)});
+LBL.back='Rückansicht';
+const OL={top:'t',front:'f',left:'l'},OC={top:'fT',front:'fF',left:'fL'};
+function comps(v,name){const {U,V,N,g}=VIEWS[name](v),dep=[];
+ for(let w=0;w<V;w++){dep.push([]);for(let u=0;u<U;u++){let d=-1;for(let k=0;k<N;k++)if(g(u,w,k)){d=k;break}dep[w].push(d)}}
+ const id=dep.map(r=>r.map(()=>-1));let n=0;
+ for(let w=0;w<V;w++)for(let u=0;u<U;u++){if(dep[w][u]<0||id[w][u]>=0)continue;const st=[[u,w]];id[w][u]=n;
+  while(st.length){const [a,b]=st.pop();for(const [da,db] of [[1,0],[-1,0],[0,1],[0,-1]]){const c=a+da,e=b+db;if(c>=0&&e>=0&&c<U&&e<V&&id[e][c]<0&&dep[e][c]===dep[b][a]){id[e][c]=n;st.push([c,e])}}}n++}
+ const to=(u,w,d)=>name==='top'?[u,v.D-1-w,v.H-1-d]:name==='front'?[u,d,v.H-1-w]:[d,v.D-1-u,v.H-1-w];
+ const faces=new Map();for(let w=0;w<V;w++)for(let u=0;u<U;u++)if(dep[w][u]>=0)faces.set(to(u,w,dep[w][u]).join(','),id[w][u]);
+ return {U,V,id,n,faces}}
+function isoVis(v,cl,p){const c=cl==='fT'?[p[0]+.5,p[1]+.5,p[2]+1]:cl==='fF'?[p[0]+.5,p[1],p[2]+.5]:[p[0],p[1]+.5,p[2]+.5];
+ for(let t=0.03;t<16;t+=0.05)if(v.f(Math.floor(c[0]-t),Math.floor(c[1]-t),Math.floor(c[2]+t)))return false;return true}
+function pick3D(){for(let tr=0;tr<120;tr++){const L0=pick(SHAPES),L=R(2)?mirror(L0):L0,v=vox(L),name=pick(['top','front','left']),C=comps(v,name);
+  if(C.n<3)continue;const ok=[];
+  for(let i=0;i<C.n;i++){const fs=[...C.faces].filter(e=>e[1]===i).map(e=>e[0].split(',').map(Number)),vis=fs.filter(p=>isoVis(v,OC[name],p)).length;if(vis>0&&vis*2>=fs.length)ok.push(i)}
+  if(ok.length>=2)return {L,v,name,t:pick(ok)}}
+ return null}
+function pairFig(d,P,s,lab1,lab2,cells){const bw=d.x1-d.x0,bh=d.y1-d.y0,gap=56,mh=Math.max(bh,P.V*s),vx=20+bw+gap,vy=20+(mh-P.V*s)/2,iy=20+(mh-bh)/2,W=vx+P.U*s+20,H=mh+64;
+ const lab=(x,t)=>`<text class="x sm" text-anchor="middle" x="${f(x)}" y="${f(H-14)}">${t}</text>`;
+ return svg(`0 0 ${f(W)} ${f(H)}`,`<g transform="translate(${f(20-d.x0)} ${f(iy-d.y0)})">${d.inner}</g>`+cells(vx,vy)+`<g class="vl">${drawP(P,s,vx,vy)}</g>`+lab(20+bw/2,lab1)+lab(vx+P.U*s/2,lab2),'iv',1.15)}
+function isoViewFig(o,mode){const {L,v,name,t}=o,s=34,Cs={top:comps(v,'top'),front:comps(v,'front'),left:comps(v,'left')};let uk=0;
+ const d=iso(L,34,true,(cl,p)=>{const nm=cl==='fT'?'top':cl==='fF'?'front':'left',c=Cs[nm].faces.get(p.join(',')),key=c===undefined?'u'+(uk++):OL[nm]+c;return {k:mode==='view'?key:'',m:mode==='iso'&&nm===name&&c===t}});
+ const C=Cs[name],P=proj(VIEWS[name](v));
+ return pairFig(d,P,s,'Körper',LBL[name],(vx,vy)=>{let h='';for(let w=0;w<P.V;w++)for(let u=0;u<P.U;u++){const c=C.id[w][u];if(c<0)continue;
+  if(mode==='iso')h+=`<rect class="vc fc" data-k="${OL[name]+c}" x="${f(vx+u*s)}" y="${f(vy+w*s)}" width="${s+0.6}" height="${s+0.6}"/>`;
+  else if(c===t)h+=`<rect class="vc mk" x="${f(vx+u*s)}" y="${f(vy+w*s)}" width="${s+0.6}" height="${s+0.6}"/>`}return h})}
+const FE={top:'Die Draufsicht zeigt alle Flächen, die nach oben zeigen. Was am Körper vorn liegt, liegt in der Draufsicht unten.',front:'Die Vorderansicht zeigt alle Flächen, die man in Pfeilrichtung V sieht. Breite und Höhe werden unverändert übernommen.',left:'Die Seitenansicht von links zeigt die linken Flächen des Körpers. Die Vorderseite liegt darin rechts, die Rückseite links.'};
+function flaecheQ(mode){const o=pick3D();if(!o)return viewQ('top');const key=OL[o.name]+o.t,lb=LBL[o.name];
+ if(mode==='iso')return ck(`Wo liegt die gelb markierte Fläche in der <strong>${lb}</strong>? Klicke sie an.`,isoViewFig(o,'iso'),[key],FE[o.name],{},{ans:`die markierte Fläche in der ${lb}`,sub:`Links der Körper, der Pfeil V zeigt die Blickrichtung. Rechts die ${lb}.`,nmd:'eine andere Fläche'});
+ return ck(`In der <strong>${lb}</strong> ist eine Fläche gelb markiert. Klicke dieselbe Fläche am Körper an.`,isoViewFig(o,'view'),[key],FE[o.name],{},{ans:'die passende Fläche am Körper',sub:'Der Pfeil V zeigt die Blickrichtung der Vorderansicht.',nmd:'eine andere Fläche'})}
+function welcheQ(){for(let tr=0;tr<60;tr++){const L=pick(SHAPES),v=vox(L),ks=Object.keys(LBL),Ps=ks.map(k=>proj(VIEWS[k](v))),sg=Ps.map(sig);
+  const uk=ks.filter((k,i)=>sg.filter(x=>x===sg[i]).length===1);if(!uk.length)continue;const kind=pick(uk),P=Ps[ks.indexOf(kind)];
+  return mc('Welche Ansicht des Körpers ist rechts gezeichnet?',LBL[kind],mix(ks.filter(k=>k!==kind)).slice(0,4).map(k=>LBL[k]),VE[kind]+hidTxt(P),{fig:pairFig(iso(L,34,true),P,34,'Körper','Welche Ansicht?',()=>''),sub:'Der Pfeil V zeigt die Blickrichtung der Vorderansicht.'})}
+ return viewQ('left')}
+function dreiFig(L,opt){const v=vox(L),s=30,pad=16,gap=30,Pv={front:proj(VIEWS.front(v)),top:proj(VIEWS.top(v)),left:proj(VIEWS.left(v))};
+ if(opt.wrong)Pv[opt.wrong.kind]=opt.wrong.P;
+ const bw=Math.max(v.D*s,170),bh=Math.max(v.D*s,150),pos={front:[pad,pad],left:[pad+v.W*s+gap,pad],top:[pad,pad+v.H*s+gap]},W=pad*2+v.W*s+gap+bw,H=pad*2+v.H*s+gap+bh;
+ let h='';
+ for(const k of ['front','left','top']){const [x,y]=pos[k],P=Pv[k];
+  if(opt.click)h+=`<rect class="vbox" data-k="${k}" x="${x-9}" y="${y-9}" width="${P.U*s+18}" height="${P.V*s+18}"/>`;
+  if(opt.miss===k)h+=`<rect class="miss" x="${x}" y="${y}" width="${P.U*s}" height="${P.V*s}"/><text class="x qm" text-anchor="middle" x="${x+P.U*s/2}" y="${y+P.V*s/2+12}">?</text>`;
+  else h+=`<g class="vl">${drawP(P,s,x,y)}</g>`}
+ const d=iso(L,20,true),bx=pad+v.W*s+gap,by=pad+v.H*s+gap,k=Math.min(bw/(d.x1-d.x0),bh/(d.y1-d.y0),1.5);
+ h+=`<g class="vl" transform="translate(${f(bx+(bw-(d.x1-d.x0)*k)/2-d.x0*k)} ${f(by+(bh-(d.y1-d.y0)*k)/2-d.y0*k)}) scale(${f(k)})">${d.inner}</g>`;
+ return svg(`0 0 ${W} ${H}`,h,'dt',1.1)}
+function dreitafelQ(){const L=pick(SHAPES),kind=pick(['front','top','left']),{C,ds}=viewOpts(L,kind),tl=tiles([C,...ds.map(d=>d.P)]);
+ return mc('Ergänze die fehlende Ansicht: Welche Zeichnung gehört an die Stelle mit dem Fragezeichen?',{h:tl[0],l:LBL[kind]},ds.map((d,i)=>({h:tl[i+1],l:d.l})),'Die Ansichten hängen zusammen: Vorderansicht und Draufsicht sind gleich breit, Vorderansicht und Seitenansicht gleich hoch, Draufsicht und Seitenansicht gleich tief. '+VE[kind]+hidTxt(C),{fig:dreiFig(L,{miss:kind}),g:2,sub:'Projektionsmethode 1. Unten rechts siehst du den Körper, der Pfeil V zeigt die Blickrichtung.',ans:LBL[kind]})}
+function fehlerQ(){for(let tr=0;tr<60;tr++){const L=pick(SHAPES),v=vox(L),kind=pick(['front','top','left']),C=proj(VIEWS[kind](v)),cs=sig(C),vars=[];
+  vars.push({P:flipP(C,kind==='top'),e:{top:'Die Draufsicht ist verkehrt herum gezeichnet. Bei Methode 1 liegt die Vorderseite des Körpers in der Draufsicht unten.',front:'Die Vorderansicht ist gespiegelt gezeichnet.',left:'Die Seitenansicht ist gespiegelt. In der Seitenansicht von links liegt die Vorderseite rechts.'}[kind]});
+  if(C.lines.some(l=>l.t===1))vars.push({P:{U:C.U,V:C.V,lines:C.lines.filter(l=>l.t===2)},e:`In der ${LBL[kind]} fehlen die Strichlinien für die verdeckten Kanten.`});
+  const sw={front:'back',top:'bottom',left:'right'}[kind];vars.push({P:proj(VIEWS[sw](v)),e:`Statt der ${LBL[kind]} ist die ${LBL[sw]} gezeichnet.`});
+  const M=L.map(ly=>ly.map(r=>[...r])),z=R(M.length),y=R(M[0].length),x=R(M[0][0].length);M[z][y][x]=M[z][y][x]==='#'?'.':'#';
+  vars.push({P:proj(VIEWS[kind](vox(M.map(ly=>ly.map(r=>r.join('')))))),e:`Die ${LBL[kind]} passt nicht zum Körper: Dort fehlt eine Kante oder es ist eine zu viel.`});
+  const ok=vars.filter(o=>sig(o.P)!==cs);if(!ok.length)continue;const w=pick(ok);
+  return ck('In dieser Dreitafelprojektion ist eine Ansicht falsch. Klicke sie an.',dreiFig(L,{wrong:{kind,P:w.P},click:1}),[kind],w.e+' Vergleiche jede Ansicht mit dem Körper unten rechts.',{front:'die Vorderansicht',top:'die Draufsicht',left:'die Seitenansicht'},{ans:LBL[kind],sub:'Projektionsmethode 1. Unten rechts der Körper, der Pfeil V zeigt die Blickrichtung.'})}
+ return viewQ('front')}
+function zweiQ(){const L=pick(SHAPES),v=vox(L),s2=x=>{const w=vox(x);return ['front','top'].map(n=>sig(proj(VIEWS[n](w)))).join('|')};
+ const M=mirror(L),seen=new Set([s2(L)]),ds=[];
+ for(const x of [M,...mix(SHAPES.filter(y=>y!==L))]){if(ds.length===2)break;const k=s2(x);if(!seen.has(k)){seen.add(k);ds.push(x)}}
+ const im=isoSet([L,...ds],20),s=34,pad=16,gap=30;
+ const fig=svg(`0 0 ${pad*2+v.W*s} ${pad*2+(v.H+v.D)*s+gap}`,drawP(proj(VIEWS.front(v)),s,pad,pad)+drawP(proj(VIEWS.top(v)),s,pad,pad+v.H*s+gap),'zw',1.1);
+ return mc('Welcher Körper passt zu dieser Vorderansicht und Draufsicht?',{h:im[0],l:'passt'},ds.map((x,i)=>({h:im[i+1],l:x===M?'Spiegelbild':'anderer Körper'})),'Lies beide Ansichten zusammen: Die Vorderansicht zeigt Breite und Höhe, die Draufsicht darunter Breite und Tiefe. Strichlinien verraten verdeckte Kanten. Jeder falsche Körper weicht in mindestens einer der beiden Ansichten ab.',{fig,g:3,sub:'Oben die Vorderansicht, darunter die Draufsicht (Projektionsmethode 1).',ans:'der Körper, zu dem beide Ansichten passen'})}
+const toV=L=>{const a=[];L.forEach((ly,z)=>ly.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='#')a.push([x,y,z])})));return a};
+function fromV(a){const mn=[0,1,2].map(i=>Math.min(...a.map(p=>p[i]))),b=a.map(p=>p.map((c,i)=>c-mn[i])),mx=[0,1,2].map(i=>Math.max(...b.map(p=>p[i]))+1);
+ const L=[...Array(mx[2])].map(()=>[...Array(mx[1])].map(()=>Array(mx[0]).fill('.')));b.forEach(([x,y,z])=>{L[z][y][x]='#'});return L.map(ly=>ly.map(r=>r.join('')))}
+const rZ=a=>a.map(([x,y,z])=>[y,-x,z]),rX=a=>a.map(([x,y,z])=>[x,z,-y]),jk=x=>JSON.stringify(x);
+function rots(L){const seen=new Map(),q=[toV(L)];while(q.length){const a=q.pop(),Lk=fromV(a),k=jk(Lk);if(seen.has(k))continue;seen.set(k,Lk);q.push(rZ(a),rX(a))}return [...seen.values()]}
+function drehQ(){for(let tr=0;tr<60;tr++){const A=pick(SHAPES),RA=rots(A),ka=new Set(RA.map(jk)),k0=jk(fromV(toV(A))),cand=RA.filter(x=>jk(x)!==k0);if(!cand.length)continue;
+  const C=pick(cand),M=mirror(A),ds=[];
+  if(!ka.has(jk(fromV(toV(M)))))ds.push({L:pick(rots(M)),l:'Spiegelbild, durch Drehen nicht erreichbar'});
+  for(const B of mix(SHAPES.filter(x=>x!==A))){if(ds.length===3)break;const rb=rots(B);if(rb.some(x=>ka.has(jk(x))))continue;ds.push({L:pick(rb),l:'anderer Körper'})}
+  if(ds.length<3)continue;const im=isoSet([C,...ds.map(d=>d.L)],18,0,false);
+  return mc('Welcher Körper ist derselbe wie oben, nur gedreht?',{h:im[0],l:'derselbe Körper, gedreht'},ds.map((d,i)=>({h:im[i+1],l:d.l})),'Drehen ändert nur die Lage, nicht die Form. Vergleiche Schritt für Schritt, wo Absätze, Nuten und Durchbrüche sitzen und wie sie zueinander liegen. Ein Spiegelbild lässt sich durch Drehen nicht erreichen.',{fig:isoSet([A],40,1.2,false)[0],g:2,sub:'Nur Drehen ist erlaubt, kein Spiegeln.',ans:'derselbe Körper, gedreht'})}
+ return bodyQ()}
+
+/* ---------- Station 7: IHK-Training (eigene Aufgaben im Prüfungsstil) ---------- */
+function ihk(p,right,wrong,e,o={}){const q=mc(p,right,wrong,e,o);q.num=1;if(!q.sub)q.sub='Gebundene Aufgabe: Genau eine Auswahlantwort ist richtig.';return q}
+const mm3=x=>(x/1000).toFixed(3).replace('.',',')+' mm';
+function bolzenFig(){
+ const k=4,X=x=>f(70+x*k),Y=y=>f(150-y*k);
+ const L=(x1,y1,x2,y2,c)=>`<path class="${c||'t'}" d="M${X(x1)},${Y(y1)}L${X(x2)},${Y(y2)}"/>`;
+ const P=[[0,14],[1,15],[8,15],[8,10],[58,10],[58,6],[79,6],[80,5],[80,-5],[79,-6],[58,-6],[58,-10],[8,-10],[8,-15],[1,-15],[0,-14]];
+ let s=`<path class="k" d="M${P.map(p=>X(p[0])+','+Y(p[1])).join('L')}Z"/>`+L(1,15,1,-15,'k')+L(8,10,8,-10,'k')+L(58,6,58,-6,'k')+L(79,6,79,-6,'k')+L(62,6,62,-6,'k')+L(62,4.9,80,4.9)+L(62,-4.9,80,-4.9)+L(-4,0,84,0,'c');
+ const hd=(a,b,e1,e2,l,t)=>L(a,e1,a,l-1.5)+L(b,e2,b,l-1.5)+L(a,l,b,l)+arr(X(a),Y(l),-1,0,'',9,2)+arr(X(b),Y(l),1,0,'',9,2)+`<text class="x" text-anchor="middle" x="${X((a+b)/2)}" y="${Y(l+1)}">${t}</text>`;
+ const vt=(x,t)=>`<text class="x" text-anchor="middle" x="${X(x)}" y="${Y(0)}" transform="rotate(-90 ${X(x)} ${Y(0)})">${t}</text>`;
+ const vd=(x,r,t)=>L(x,-r,x,r)+arr(X(x),Y(-r),0,1,'',9,2)+arr(X(x),Y(r),0,-1,'',9,2)+vt(x-1,t);
+ s+=hd(0,8,-14,-15,-21,'8')+hd(62,80,-6,-5,-21,'18')+hd(58,80,-10,-5,-28,'22')+hd(0,80,-14,-5,-35,'80');
+ s+=vd(33,10,'⌀20h6')+vd(71,6,'M12')+L(1,15,-11.5,15)+L(1,-15,-11.5,-15)+vd(-10,15,'⌀30');
+ s+=`<path class="t" d="M${X(79.5)},${Y(5.5)}L${X(86)},${Y(14)}H${X(98)}M${X(0.5)},${Y(14.5)}L${X(-4)},${Y(22)}H${X(-15)}"/>`+arr(X(79.5),Y(5.5),-26,34,'',9,2)+arr(X(0.5),Y(14.5),18,30,'',9,2)+`<text class="x" x="${X(86.5)}" y="${Y(15)}">1×45°</text><text class="x" x="${X(-15)}" y="${Y(23)}">1×45°</text>`;
+ const tx=X(40),ty=Y(10);
+ s+=`<path class="t" d="M${f(tx-9)},${f(ty-15.6)}L${tx},${ty}L${f(tx+18)},${f(ty-31.2)}M${f(tx-9)},${f(ty-15.6)}H${f(tx+9)}M${f(tx+18)},${f(ty-31.2)}H${f(tx+62)}"/><text class="x sm" x="${f(tx+21)}" y="${f(ty-17)}">Ra 0,8</text>`;
+ const cell=(x,y,w,h,a,b)=>`<rect class="t" x="${x}" y="${y}" width="${w}" height="${h}"/><text class="x xs" x="${x+5}" y="${y+12}">${a}</text><text class="x sm sb" x="${x+5}" y="${y+h-6}">${b}</text>`;
+ s+=cell(420,172,210,32,'Benennung','Lagerbolzen')+cell(420,204,105,30,'Werkstoff','C45')+cell(525,204,105,30,'Maßstab','2 : 1')+cell(420,234,210,30,'Allgemeintoleranzen','ISO 2768-mK')+cell(420,264,140,30,'Oberflächen','Ra 3,2')+cell(560,264,70,30,'Pos.','3')+'<rect class="k" x="420" y="172" width="210" height="122"/>';
+ return svg('0 40 640 266',s,'bz',1.1)}
+const TOL=[
+ ['Geradheit','<path d="M8,20H32"/>',0],
+ ['Ebenheit','<path d="M9,27L15,13H33L27,27Z"/>',0],
+ ['Rundheit','<circle cx="20" cy="20" r="9"/>',0],
+ ['Zylinderform','<circle cx="20" cy="20" r="7"/><path d="M8,31L16,9M24,31L32,9"/>',0],
+ ['Parallelität','<path d="M11,31L19,9M21,31L29,9"/>',1],
+ ['Rechtwinkligkeit','<path d="M8,30H32M20,30V9"/>',1],
+ ['Position','<circle cx="20" cy="20" r="8"/><path d="M20,7V33M7,20H33"/>',2],
+ ['Koaxialität','<circle cx="20" cy="20" r="10"/><circle cx="20" cy="20" r="4.5"/>',2],
+ ['Rundlauf','<path d="M11,31L26,13"/><path class="fl" d="M29,9.5L21.5,12.5L27,17.5Z"/>',3]];
+function tolRahmen(t){const d=t[2]>0,w=d?150:112,val=t[2]===2?'⌀0,02':'0,02';
+ return svg(`0 0 ${w+4} 44`,`<g class="tr" transform="translate(2,2)"><rect x="0" y="0" width="${w}" height="40"/><path d="M40,0V40${d?'M112,0V40':''}"/>${t[1]}</g><text class="x" text-anchor="middle" x="${d?78:78}" y="28">${val}</text>${d?'<text class="x" text-anchor="middle" x="133" y="28">A</text>':''}`,'trm',2.2)}
+function oberSym(v,txt){let s='<path class="k" d="M10,78H160"/><path class="t" d="M51,59L62,78L84,40"/>';
+ if(v==='abtrag')s+='<path class="t" d="M51,59H73"/>';if(v==='nicht')s+='<circle class="t" cx="62" cy="66" r="6"/>';
+ if(txt)s+=`<path class="t" d="M84,40H140"/><text class="x sm" x="88" y="56">${txt}</text>`;
+ return svg('0 30 170 56',s,'os',2.4)}
+function passSkizze(lab){const id='cp'+(++uid);
+ return svg('0 0 340 170',`<clipPath id="${id}"><rect x="70" y="30" width="140" height="30"/><rect x="70" y="110" width="140" height="30"/></clipPath><path class="t" clip-path="url(#${id})" d="${hatchPath(70,30,210,140,7)}"/><path class="k" d="M70,30H210V60H70ZM70,110H210V140H70ZM34,60H252V110H34Z"/><path class="c" d="M22,85H264"/><path class="t" d="M226,60L250,26H330"/>${arr(226,60,-24,34)}<text class="x" x="252" y="21">${lab}</text>`,'ps',1.3)}
+function tolFeld(N,H,S,sn){const m=Math.max(H,...S.map(Math.abs)),s=62/m,y0=104,Yv=v=>f(y0-v*s);
+ const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+ const box=(x,top,bot,cls,lab,right)=>`<rect class="${cls}" x="${x}" y="${Yv(top)}" width="60" height="${f(Math.max((top-bot)*s,2))}"/><text class="x sm" text-anchor="middle" x="${x+30}" y="${f(Math.min(Yv(top),y0)-8)}">${lab}</text>`+[top,bot].map(v=>`<text class="x sm" text-anchor="${right?'start':'end'}" x="${right?x+66:x-6}" y="${f(+Yv(v)+5)}">${sg(v)}</text>`).join('');
+ return svg('0 0 340 200',`<path class="t" d="M16,${y0}H324"/><text class="x sm" x="16" y="${y0-6}">Nulllinie</text>`+box(130,H,0,'tfb','Bohrung H7',0)+box(230,S[0],S[1],'tfw','Welle '+sn,1)+`<text class="x sm" x="16" y="192">Abmaße in µm, Nennmaß ⌀${N}</text>`,'tf',1.3)}
+const PS={12:{H:18,g6:[-6,-17],k6:[12,1],p6:[29,18]},20:{H:21,g6:[-7,-20],k6:[15,2],p6:[35,22]},40:{H:25,g6:[-9,-25],k6:[18,2],p6:[42,26]}};
+const ps=N=>N<=18?PS[12]:N<=30?PS[20]:PS[40];
+function stueckFig(ov,hi){const rows=[[1,1,'Grundplatte','','S235JR'],[2,1,'Lagerbock','','EN-GJL-250'],[3,2,'Lagerbolzen','','C45'],[4,4,'Zylinderschraube','ISO 4762 – M8 × 30 – 8.8',''],[5,4,'Scheibe','ISO 7089 – 8 – 200 HV',''],[6,1,'Abdeckblech','','X5CrNi18-10']].map(r=>{const o=ov[r[0]];return o?[r[0],r[1],o.ben||r[2],o.norm||r[3],o.werk||r[4]]:r});
+ const cx=[0,40,100,240,456],head=['Pos.','Menge','Benennung','Norm-Kurzbezeichnung','Werkstoff'],rh=24,top=28,H=top+rows.length*rh;
+ let s='';
+ rows.forEach((r,i)=>{const y=top+i*rh;if(r[0]===hi)s+=`<rect class="hirow" x="1" y="${y}" width="565" height="${rh}"/>`;s+=`<path class="t" d="M1,${y}H566"/>`;r.forEach((c,j)=>{if(c!=='')s+=`<text class="x sm" x="${cx[j]+6}" y="${y+17}">${c}</text>`})});
+ s+=cx.slice(1).map(x=>`<path class="t" d="M${x},1V${H}"/>`).join('')+head.map((h,j)=>`<text class="x sm sb" x="${cx[j]+6}" y="19">${h}</text>`).join('')+`<rect class="k" x="1" y="1" width="565" height="${H-1}"/>`;
+ return svg(`-2 -2 572 ${H+6}`,s,'sl',1.15)}
+function wellenFig(main,up,lo,thr){const dx=thr?235:120;
+ let s=thr?'<path class="k" d="M50,45H284L290,51V119L284,125H50ZM284,51V119M170,45V125"/><path class="t" d="M170,52H290M170,118H290"/>':'<path class="k" d="M56,45H284L290,51V119L284,125H56L50,119V51ZM56,45V125M284,45V125"/>';
+ s+=`<path class="c" d="M38,85H302"/><path class="t" d="M${dx},45V125"/>`+arr(dx,45,0,-1,'',9,2)+arr(dx,125,0,1,'',9,2);
+ s+=`<g transform="translate(${dx} 85) rotate(-90)">`+(up?`<text class="x" x="-4" y="-6" text-anchor="end">${main}</text><text class="x tl" x="-1" y="-17">${up}</text><text class="x tl" x="-1" y="-3">${lo}</text>`:`<text class="x${thr?' sm':''}" x="0" y="-5" text-anchor="middle">${main}</text>`)+'</g>';
+ return svg('0 32 340 106',s,'wf',1.5)}
+function gewindeFig(lab){const id='cg'+(++uid);
+ return svg('0 0 300 160',`<clipPath id="${id}"><path clip-rule="evenodd" d="M40,30H260V150H40ZM125,30V118L150,132.4L175,118V30Z"/></clipPath><path class="t" clip-path="url(#${id})" d="${hatchPath(40,30,260,150,8)}"/><path class="k" d="M125,30H40V150H260V30H175M125,30V118L150,132.4L175,118V30M118,104H182"/><path class="t" d="M118,30V104M182,30V104"/><path class="c" d="M150,20V145"/><path class="t" d="M182,44L206,18H250"/>${arr(182,44,-24,26)}<text class="x" x="208" y="13">${lab}</text>`,'gb',1.4)}
+function laengeFig(n){return svg('0 0 340 160',`<path class="k" d="M60,30H280V80H60Z"/><path class="t" d="M60,80V112M280,80V112M60,108H280"/>${arr(60,108,-1,0,'',9,2)}${arr(280,108,1,0,'',9,2)}<text class="x" text-anchor="middle" x="170" y="103">${n}</text><rect class="t" x="120" y="124" width="216" height="30"/><text class="x sm" x="130" y="144">Allgemeintoleranz ISO 2768-m</text>`,'lf',1.4)}
+function hexFig(){const pts=[30,90,150,210,270,330].map(a=>[f(150+56*Math.cos(a*Math.PI/180)),f(78+56*Math.sin(a*Math.PI/180))]);
+ return svg('0 0 300 172',`<path class="k" d="M${pts.join('L')}Z"/><circle class="k" cx="150" cy="78" r="22"/><path class="t" d="M150,51A27,27 0 1 0 177,78"/><path class="c" d="M80,78H220M150,10V146"/><text class="x" text-anchor="middle" x="150" y="166">SW 13</text>`,'hx',1.3)}
+function weldFig(){return svg('0 20 330 120',`<path class="k" d="M30,110H250V130H30ZM130,30H150V110H130Z"/><path class="dot" d="M150,110V98L162,110Z"/><path class="t" d="M220,50L157,104M220,50H310M250,50V36L264,50"/><path class="h" d="M220,56H310"/>${arr(157,104,-63,54,'',10,2.5)}<text class="x" text-anchor="end" x="246" y="46">a5</text>`,'wd',1.4)}
+function kegelFig(D,Lg,c){const k=Math.min(3,200/Lg),x0=70,yc=90,R1=D/2*k,R2=(D-Lg/c)/2*k,x1=f(x0+Lg*k),yb=f(yc+R1+22),xm=f((x0+ +x1)/2),ym=f(yc-(R1+R2)/2);
+ const vt=(x,t)=>`<text class="x" text-anchor="middle" x="${x}" y="${yc}" transform="rotate(-90 ${x} ${yc})">${t}</text>`;
+ return svg('0 0 360 196',`<path class="k" d="M${x0},${f(yc-R1)}L${x1},${f(yc-R2)}V${f(yc+R2)}L${x0},${f(yc+R1)}Z"/><path class="c" d="M${x0-14},${yc}H${f(+x1+14)}"/>`+
+  `<path class="t" d="M${x0},${f(yc-R1)}H${x0-26}M${x0},${f(yc+R1)}H${x0-26}M${x0-22},${f(yc-R1)}V${f(yc+R1)}M${x1},${f(yc-R2)}H${f(+x1+26)}M${x1},${f(yc+R2)}H${f(+x1+26)}M${f(+x1+22)},${f(yc-R2)}V${f(yc+R2)}M${x0},${f(yc+R1)}V${f(+yb+4)}M${x1},${f(yc+R2)}V${f(+yb+4)}M${x0},${yb}H${x1}M${xm},${ym}L${f(+xm+26)},20H${f(+xm+110)}"/>`+
+  arr(x0-22,yc-R1,0,-1,'',9,2)+arr(x0-22,yc+R1,0,1,'',9,2)+arr(+x1+22,yc-R2,0,-1,'',9,2)+arr(+x1+22,yc+R2,0,1,'',9,2)+arr(x0,+yb,-1,0,'',9,2)+arr(+x1,+yb,1,0,'',9,2)+arr(+xm,+ym,-26,ym-20,'',9,2)+
+  vt(x0-24,'⌀'+D)+vt(f(+x1+20),'⌀ ?')+`<text class="x" text-anchor="middle" x="${xm}" y="${f(+yb-4)}">${Lg}</text><text class="x" x="${f(+xm+28)}" y="15">Kegel 1 : ${c}</text>`,'kg',1.3)}
+function aufgabenFig(){let s='<rect class="t" x="10" y="10" width="300" height="110"/><text class="x sm" x="24" y="34">Gebundene Aufgabe</text>';
+ for(let i=0;i<5;i++)s+=`<rect class="t" x="${40+i*52}" y="52" width="32" height="32"/><text class="x" text-anchor="middle" x="${56+i*52}" y="106">${i+1}</text>`;
+ return svg('0 0 320 130',s,'mb',1.4)}
+const Z=[
+ ()=>ihk('Welches <strong>Höchstmaß</strong> darf der Durchmesser ⌀20h6 haben?','20,000 mm',['20,013 mm','19,987 mm','20,021 mm','19,993 mm'],'h6 bei ⌀20: oberes Abmaß 0, unteres Abmaß −0,013 mm (ISO 286). Höchstmaß 20,000 mm, Mindestmaß 19,987 mm.'),
+ ()=>ihk('Welches <strong>Mindestmaß</strong> darf der Durchmesser ⌀20h6 haben?','19,987 mm',['20,000 mm','19,993 mm','20,013 mm','19,980 mm'],'h6 bei ⌀20: oberes Abmaß 0, unteres Abmaß −0,013 mm. Mindestmaß = 20 mm − 0,013 mm = 19,987 mm.'),
+ ()=>ihk('Welche Abweichung ist für die Gesamtlänge 80 mm zulässig?','± 0,3 mm',['± 0,1 mm','± 0,2 mm','± 0,5 mm','± 0,8 mm'],'Für Maße ohne Toleranz gilt die Allgemeintoleranz aus dem Schriftfeld: ISO 2768-m, Bereich über 30 bis 120 mm, also ± 0,3 mm.'),
+ ()=>ihk('Welche Abweichung ist für die Kopflänge 8 mm zulässig?','± 0,2 mm',['± 0,1 mm','± 0,3 mm','± 0,05 mm','± 0,5 mm'],'ISO 2768-m, Bereich über 6 bis 30 mm: ± 0,2 mm.'),
+ ()=>ihk('Welche Steigung hat das Gewinde M12?','1,75 mm',['1,25 mm','1,5 mm','2 mm','1 mm'],'M12 ohne weitere Angabe ist ein metrisches Regelgewinde mit 1,75 mm Steigung. Ein Feingewinde wäre zum Beispiel M12 × 1,5.'),
+ ()=>ihk('Was fordert das Oberflächenzeichen am Durchmesser 20?','Materialabtrennende Bearbeitung, Mittenrauwert Ra höchstens 0,8 µm',['Materialabtrennung verboten, Ra höchstens 0,8 µm','Rautiefe Rz genau 0,8 mm','Schleifen mit 0,8 mm Zustellung','Ebenheit von 0,8 µm'],'Der Querstrich am Symbol fordert materialabtrennende Bearbeitung. Ra 0,8 begrenzt den Mittenrauwert auf 0,8 µm.'),
+ ()=>ihk('Was sagt die Werkstoffangabe C45 im Schriftfeld aus?','Unlegierter Stahl mit etwa 0,45 % Kohlenstoff',['Baustahl mit 45 N/mm² Streckgrenze','Gusseisen mit 4,5 % Kohlenstoff','Legierter Stahl mit 45 % Chrom','Kupferlegierung mit 45 % Zink'],'C steht für unlegierten Stahl, die Zahl ist der Kohlenstoffgehalt mal 100. C45 ist ein typischer Vergütungsstahl.'),
+ ()=>ihk('Wie lang ist der Schaft mit ⌀20h6?','50 mm',['58 mm','42 mm','52 mm','72 mm'],'Der Schaft ist nicht direkt bemaßt: 80 mm − 8 mm (Kopf) − 22 mm (Zapfen) = 50 mm.'),
+ ()=>ihk('Der Bolzen ⌀20h6 sitzt in einer Bohrung ⌀20H7. Wie groß ist das Höchstspiel?','0,034 mm',['0,021 mm','0,013 mm','0,008 mm','0,041 mm'],'H7: 20,000 bis 20,021 mm, h6: 19,987 bis 20,000 mm. Höchstspiel = 20,021 − 19,987 = 0,034 mm, Mindestspiel = 0. Das ist eine Spielpassung.'),
+ ()=>ihk('Wofür steht der Buchstabe K in ISO 2768-mK?','Toleranzklasse für Form und Lage (ISO 2768-2)',['Kantenzustand nach ISO 13715','Toleranzklasse für Winkelmaße','Kegelverhältnis der Fasen','Kugelgestrahlte Oberfläche'],'Der kleine Buchstabe (m = mittel) gilt für Längen- und Winkelmaße, der große (H, K oder L) für Form- und Lagetoleranzen ohne Einzelangabe.'),
+ ()=>ihk('Wie lang wird die Gesamtlänge 80 mm im Maßstab 2 : 1 auf dem Papier gezeichnet?','160 mm',['40 mm','80 mm','120 mm','200 mm'],'2 : 1 ist eine Vergrößerung: 80 mm × 2 = 160 mm. Eingetragen wird trotzdem das Nennmaß 80.'),
+ ()=>ihk('Was bedeutet die breite Volllinie quer über dem Gewinde?','Die Gewindebegrenzung, das Ende des nutzbaren Gewindes',['Eine Schnittkante','Einen Freistich','Eine Fase','Eine Lichtkante'],'Die Gewindebegrenzung wird als breite Volllinie bis zum Außendurchmesser gezeichnet. Der Gewindegrund ist die schmale Linie.')
+];
+const WK=[['S235JR','Unlegierter Baustahl mit mindestens 235 N/mm² Streckgrenze','S steht für Stahlbau, die Zahl für die Mindeststreckgrenze in N/mm². JR gibt die Kerbschlagarbeit bei Raumtemperatur an.',1],
+ ['C45','Unlegierter Stahl mit etwa 0,45 % Kohlenstoff','C steht für unlegierten Stahl, die Zahl ist der Kohlenstoffgehalt mal 100.',3],
+ ['16MnCr5','Niedriglegierter Stahl mit 0,16 % C und etwa 1,25 % Mangan','Die erste Zahl ist der Kohlenstoffgehalt mal 100. Die Zahl hinter den Elementen gilt für das erste Element und wird bei Mangan durch 4 geteilt: 5 : 4 = 1,25 %. 16MnCr5 ist ein Einsatzstahl.',3],
+ ['42CrMo4','Niedriglegierter Stahl mit 0,42 % C und etwa 1 % Chrom','0,42 % Kohlenstoff, Chrom 4 : 4 = 1 %, dazu etwas Molybdän. 42CrMo4 ist ein Vergütungsstahl.',3],
+ ['X5CrNi18-10','Hochlegierter Stahl mit 0,05 % C, 18 % Chrom und 10 % Nickel','X kennzeichnet hochlegierten Stahl. Die Legierungsgehalte stehen direkt in Prozent da. Das ist ein nichtrostender Stahl.',6],
+ ['EN-GJL-250','Gusseisen mit Lamellengraphit, mindestens 250 N/mm² Zugfestigkeit','GJ steht für Gusseisen, L für Lamellengraphit, die Zahl für die Mindestzugfestigkeit in N/mm².',2]];
+const NORM=[['ISO 4762 – M8 × 30 – 8.8','Zylinderschraube mit Innensechskant'],['ISO 4017 – M8 × 30 – 8.8','Sechskantschraube mit Gewinde bis zum Kopf'],['ISO 4014 – M8 × 60 – 8.8','Sechskantschraube mit Schaft'],['ISO 4032 – M8 – 8','Sechskantmutter'],['ISO 7089 – 8 – 200 HV','Flache Scheibe'],['ISO 2338 – 6 m6 × 30','Zylinderstift'],['ISO 10642 – M8 × 25 – 8.8','Senkschraube mit Innensechskant']];
+const GW=[['M10 × 1','Metrisches Feingewinde, 10 mm Nenndurchmesser, 1 mm Steigung'],['Tr 24 × 5','Trapezgewinde, 24 mm Nenndurchmesser, 5 mm Steigung'],['G 1/2','Zylindrisches Rohrgewinde der Größe 1/2'],['M12-LH','Metrisches Regelgewinde M12 als Linksgewinde'],['M16','Metrisches Regelgewinde, 16 mm Nenndurchmesser, 2 mm Steigung']];
+const RG=[[6,1,5,6.6,6.4,7],[8,1.25,6.8,9,8.4,10],[10,1.5,8.5,11,10.5,12],[12,1.75,10.2,13.5,13,14.5],[16,2,14,17.5,17,18.5]];
+const OB={grund:'Jedes Fertigungsverfahren ist zulässig',abtrag:'Materialabtrennende Bearbeitung ist gefordert',nicht:'Materialabtrennende Bearbeitung ist nicht zulässig'};
+const G=[
+ ()=>{const t=pick(TOL),kat=['eine Formtoleranz, sie braucht kein Bezugselement.','eine Richtungstoleranz, sie bezieht sich auf das Bezugselement A.','eine Ortstoleranz, sie bezieht sich auf das Bezugselement A.','eine Lauftoleranz, sie bezieht sich auf die Bezugsachse A.'][t[2]];
+  return ihk('Welche Toleranz gibt dieser Toleranzrahmen an?',t[0],mix(TOL.filter(x=>x!==t)).slice(0,4).map(x=>x[0]),`${t[0]} ist ${kat} Das mittlere Feld nennt die Größe der Toleranzzone in Millimetern.`,{fig:tolRahmen(t)})},
+ ()=>{const N=pick([20,25,40]),sh=pick(['g6','k6','p6']),T=ps(N),S=T[sh],art={g6:'Spielpassung',k6:'Übergangspassung',p6:'Übermaßpassung'}[sh];
+  const q=ihk(`Welche Passungsart ist <strong>⌀${N} H7/${sh}</strong>?`,art,['Spielpassung','Übergangspassung','Übermaßpassung','Einheitswellen-Passung'].filter(x=>x!==art),`Bohrung H7: 0 bis +${T.H} µm. Welle ${sh}: ${S[1]>0?'+':''}${S[1]} bis ${S[0]>0?'+':''}${S[0]} µm. ${sh==='g6'?'Die Welle ist immer kleiner als die Bohrung: Es bleibt immer Spiel.':sh==='k6'?'Die Toleranzfelder überdecken sich: Je nach Istmaß entsteht Spiel oder Übermaß.':'Die Welle ist immer größer als die Bohrung: Es entsteht immer Übermaß.'}`,{fig:passSkizze(`⌀${N} H7/${sh}`)});q.fig2=tolFeld(N,T.H,S,sh);return q},
+ ()=>{const N=pick([12,20,25,40]),T=ps(N),[es,ei]=T.g6,hs=T.H-ei,ms=-es,ask=R(2),v=ask?ms:hs;
+  const q=ihk(`Wie groß ist das <strong>${ask?'Mindestspiel':'Höchstspiel'}</strong> bei der Passung ⌀${N} H7/g6?`,mm3(v),uniq(v,[hs,T.H-es,-ei,T.H,hs-ms,hs+ms],4).map(mm3),`Bohrung H7: 0 bis +${T.H} µm, Welle g6: ${es} bis ${ei} µm. Höchstspiel = größte Bohrung − kleinste Welle = ${mm3(hs)}. Mindestspiel = kleinste Bohrung − größte Welle = ${mm3(ms)}.`,{fig:passSkizze(`⌀${N} H7/g6`)});q.fig2=tolFeld(N,T.H,T.g6,'g6');return q},
+ ()=>{const N=pick([25,40,50,63,80]),es=pick([0.1,0.05,0.2,0.15]),ei=-pick([0.1,0.05,0.02,0.2]),ask=R(3),hm=f(N+es),mi=f(N+ei),T=f(es-ei),fx=x=>x.toFixed(2).replace('.',',')+' mm',fs=x=>x.toFixed(2).replace('.',',');
+  const v=[hm,mi,T][ask],cand=[[mi,N,f(N+T),f(N-es),f(hm+0.1)],[hm,N,f(N-T),f(N-ei),f(mi-0.1)],[es,-ei,f(2*T),f(T+0.05),f(T+0.1),f(T+0.02)]][ask];
+  return ihk(`${['Welches <strong>Höchstmaß</strong>','Welches <strong>Mindestmaß</strong>','Welche <strong>Maßtoleranz</strong>'][ask]} ergibt sich für das Maß ⌀${N} +${fs(es)}/−${fs(-ei)}?`,fx(v),uniq(v,cand,4).map(fx),`Höchstmaß = ${N} + ${fs(es)} = ${fs(hm)} mm. Mindestmaß = ${N} − ${fs(-ei)} = ${fs(mi)} mm. Maßtoleranz = Höchstmaß − Mindestmaß = ${fs(T)} mm.`,{fig:wellenFig('⌀'+N,'+'+fs(es),'−'+fs(-ei),0)})},
+ ()=>{const c=pick([[5,0.1],[20,0.2],[75,0.3],[250,0.5],[600,0.8]]);return ihk(`Ein Maß von <strong>${c[0]} mm</strong> hat keine Toleranzangabe. Welche Abweichung ist nach ISO 2768-m zulässig?`,`± ${de(c[1])} mm`,[0.1,0.2,0.3,0.5,0.8].filter(x=>x!==c[1]).map(x=>`± ${de(x)} mm`),'ISO 2768-m (mittel): über 3 bis 6 mm ± 0,1; über 6 bis 30 mm ± 0,2; über 30 bis 120 mm ± 0,3; über 120 bis 400 mm ± 0,5; über 400 bis 1000 mm ± 0,8.',{fig:laengeFig(c[0])})},
+ ()=>{const w=pick(WK);return ihk(`In der Stückliste steht für Pos. ${w[3]} der Werkstoff <strong>${w[0]}</strong>. Was bedeutet das?`,w[1],mix(WK.filter(x=>x!==w)).slice(0,4).map(x=>x[1]),w[2],{fig:stueckFig({[w[3]]:{werk:w[0]}},w[3])})},
+ ()=>{const c=pick([[8,8],[10,9],[12,9]]),rm=c[0]*100,re=c[0]*c[1]*10,ask=R(2),v=ask?re:rm;
+  return ihk(`Pos. 4 hat die Festigkeitsklasse <strong>${c[0]}.${c[1]}</strong>. Wie groß ist die ${ask?'Mindest-Streckgrenze':'Mindest-Zugfestigkeit'} der Schraube?`,`${v} N/mm²`,[rm,re,c[0]*10+c[1],rm+c[1]*10,c[0]*c[1]].filter(x=>x!==v).map(x=>`${x} N/mm²`),`Erste Zahl × 100 = Zugfestigkeit: ${rm} N/mm². Erste Zahl × zweite Zahl × 10 = Streckgrenze: ${re} N/mm².`,{fig:stueckFig({4:{norm:`ISO 4762 – M8 × 30 – ${c[0]}.${c[1]}`}},4)})},
+ ()=>{const n=pick(NORM);return ihk(`Pos. 4 der Stückliste hat die Bezeichnung <strong>${n[0]}</strong>. Welches Normteil ist das?`,n[1],mix(NORM.filter(x=>x!==n)).slice(0,4).map(x=>x[1]),`${n[0].split(' – ')[0]} ist die Norm für: ${n[1]}. Mit der Norm-Kurzbezeichnung ist das Teil eindeutig bestellbar.`,{fig:stueckFig({4:{ben:'?',norm:n[0]}},4)})},
+ ()=>{const g=pick(GW);return ihk(`Was bedeutet die Gewindeangabe <strong>${g[0]}</strong>?`,g[1],GW.filter(x=>x!==g).map(x=>x[1]),'Ohne Steigungsangabe ist ein metrisches Gewinde ein Regelgewinde. „× Steigung“ kennzeichnet Feingewinde, Tr steht für Trapezgewinde, G für Rohrgewinde und LH für Linksgewinde.',{fig:wellenFig(g[0],'','',1)})},
+ ()=>{const r=pick(RG);return ihk(`Welche Steigung hat das Regelgewinde <strong>M${r[0]}</strong>?`,`${de(r[1])} mm`,RG.filter(x=>x!==r).map(x=>`${de(x[1])} mm`),`Regelgewinde: M6 = 1 mm, M8 = 1,25 mm, M10 = 1,5 mm, M12 = 1,75 mm, M16 = 2 mm Steigung.`,{fig:wellenFig('M'+r[0],'','',1)})},
+ ()=>{const r=pick(RG);return ihk(`Mit welchem Durchmesser bohrst du das Kernloch für ein Innengewinde <strong>M${r[0]}</strong>?`,`${de(r[2])} mm`,uniq(r[2],[r[0]-1,r[0],...mix(RG.filter(x=>x!==r)).map(x=>x[2])],4).map(x=>`${de(x)} mm`),`Faustformel: Kernlochdurchmesser = Nenndurchmesser − Steigung, also ${r[0]} − ${de(r[1])} = ${de(r[2])} mm.`,{fig:gewindeFig('M'+r[0])})},
+ ()=>{const r=pick(RG);return ihk(`Welche Durchgangsbohrung der Reihe <strong>mittel</strong> (ISO 273) gehört zu einer Schraube M${r[0]}?`,`${de(r[3])} mm`,[r[4],r[5],r[0],r[2]].map(x=>`${de(x)} mm`),`ISO 273 kennt die Reihen fein, mittel und grob. Für M${r[0]}: fein ${de(r[4])} mm, mittel ${de(r[3])} mm, grob ${de(r[5])} mm.`)},
+ ()=>{const v=pick(['grund','abtrag','nicht']);return ihk('Was fordert dieses Oberflächensymbol?',OB[v],[...Object.values(OB).filter(x=>x!==OB[v]),'Die Fläche muss geschliffen werden','Die Fläche muss poliert werden'],'Grundsymbol: jedes Verfahren zulässig. Mit Querstrich: materialabtrennende Bearbeitung gefordert. Mit Kreis: Materialabtrennung nicht zulässig, die Oberfläche bleibt zum Beispiel im Guss- oder Walzzustand.',{fig:oberSym(v,v==='grund'?'':'Ra 3,2')})},
+ ()=>ihk('Welche Oberfläche ist am glattesten?','Ra 0,4',['Ra 1,6','Ra 3,2','Ra 6,3','Ra 12,5'],'Ra ist der Mittenrauwert in µm. Je kleiner der Wert, desto glatter die Fläche.',{fig:oberSym('abtrag','Ra ?')}),
+ ()=>ihk('Wozu dient die Positionsnummer in Zeichnung und Stückliste?','Sie verbindet das Teil in der Zeichnung mit seiner Zeile in der Stückliste',['Sie gibt die Reihenfolge der Fertigung vor','Sie nennt die Anzahl der Teile','Sie ist die Zeichnungsnummer des Teils','Sie gibt den Lagerort des Teils an'],'Jedes Teil der Baugruppe bekommt eine Positionsnummer. In der Stückliste stehen dazu Menge, Benennung, Norm und Werkstoff.',{fig:stueckFig({},0)}),
+ ()=>ihk('Was bedeutet die Angabe SW 13 an einem Sechskant?','Abstand der parallelen Schlüsselflächen: 13 mm',['Eckenmaß des Sechskants: 13 mm','Gewinde M13','Höhe des Sechskants: 13 mm','Länge einer Sechskantseite: 13 mm'],'SW steht für Schlüsselweite, also das Maß über die parallelen Flächen. Danach wählt man den Schraubenschlüssel.',{fig:hexFig()}),
+ ()=>ihk('Was bedeutet der Buchstabe h in ⌀20h6?','Lage des Toleranzfelds einer Welle: oberes Abmaß 0',['Größe der Toleranz (Toleranzgrad)','Lage des Toleranzfelds einer Bohrung: unteres Abmaß 0','Die Welle ist gehärtet','Höhe der Welle in mm'],'Der Buchstabe gibt die Lage des Toleranzfelds an, die Zahl den Toleranzgrad. Kleinbuchstaben gelten für Wellen, Großbuchstaben für Bohrungen.',{fig:wellenFig('⌀20h6','','',0)}),
+ ()=>ihk('Im System Einheitsbohrung haben alle Bohrungen dasselbe Grundabmaß. Welches?','H',['h','G','JS','N'],'Bei der Einheitsbohrung haben alle Bohrungen das Grundabmaß H (unteres Abmaß 0). Die Passungsart entsteht über die Wahl der Welle.'),
+ ()=>ihk('Was bedeutet die Angabe a5 an diesem Kehlnaht-Symbol?','Nahtdicke 5 mm',['Schenkellänge 5 mm','Nahtlänge 5 mm','Fünf Nähte','Nahtabstand 5 mm'],'a ist die Nahtdicke, also die Höhe des größten gleichschenkligen Dreiecks im Nahtquerschnitt. Mit z wird die Schenkellänge angegeben.',{fig:weldFig()}),
+ ()=>{const D=pick([30,40]),Lg=pick([40,50,60]),c=pick([5,10,20]),d=f(D-Lg/c);
+  return ihk(`Ein Kegel hat D = ${D} mm, die Länge L = ${Lg} mm und die Kegelverjüngung 1 : ${c}. Wie groß ist der kleine Durchmesser d?`,`${de(d)} mm`,uniq(d,[f(D-Lg/c/2),f(D-2*Lg/c),f(Lg/c),f(D+Lg/c),D-c,D-1],4).map(x=>`${de(x)} mm`),`Kegelverjüngung C = (D − d) : L. Also d = D − L : ${c} = ${D} − ${de(Lg/c)} = ${de(d)} mm.`,{fig:kegelFig(D,Lg,c)})}
+];
+const zq=g=>{const q=g();q.fig=bolzenFig();q.sub='Aufgabe zur Prüfungszeichnung Lagerbolzen. Genau eine Auswahlantwort ist richtig.';return q};
+
+/* ---------- Stationen ---------- */
+const ST=[
+ {id:'linien',n:'Linienarten',d:'Linien erkennen und deuten',fb:musterFig,gen:()=>{const q=mix([...mix(Object.keys(LN)).slice(0,5).map(k=>ck(`Klicke auf ${LN[k].q}.`,linienFig(),[k],LN[k].e,NM,{ans:LN[k].n})),...mix(LMC).slice(0,3).map(g=>g())]);const i=q.findIndex(x=>x.t==='click');if(i>0)[q[0],q[i]]=[q[i],q[0]];return q}},
+ {id:'ansichten',n:'Ansichten',d:'Vom Körper zur Zeichnung',fb:()=>isoSet([pick(SHAPES)],40,1.2)[0],gen:()=>mix([viewQ('top'),viewQ(pick(['left','front'])),viewQ(pick(['left','top'])),bodyQ(),placeQ(),dreitafelQ(),...mix(AMC).slice(0,2).map(g=>g())])},
+ {id:'raum',n:'Raumvorstellung',d:'Körper drehen, Flächen finden',fb:()=>isoSet([pick(SHAPES)],40,1.2)[0],gen:()=>mix([flaecheQ('iso'),flaecheQ('view'),flaecheQ(pick(['iso','view'])),welcheQ(),dreitafelQ(),fehlerQ(),fehlerQ(),zweiQ(),drehQ(),drehQ()])},
+ {id:'bemassung',n:'Bemaßung',d:'Fehler finden, Regeln kennen',fb:()=>dimFig(''),gen:()=>mix([...mix(Object.keys(ERR)).slice(0,4).map(errQ),...mix(BMC).slice(0,4).map(g=>g())])},
+ {id:'massstab',n:'Maßstab & Blatt',d:'Rechnen, Formate, Schrift',fb:formatFig,gen:()=>mix([calcDrawn(),calcReal(),nennmass(),chooseScale(),fmtQ(),pick([fmtCount,fmtArea,fmtRatio])(),pick([schriftQ,vergrQ])(),feldQ()])},
+ {id:'schnitte',n:'Schnitte & Gewinde',d:'Schraffur, Halbschnitt, Gewinde',fb:halbFig,gen:()=>mix(SMC).slice(0,8).map(g=>g())},
+ {id:'ihk',n:'IHK-Training',d:'Aufgaben im Prüfungsstil',fb:aufgabenFig,gen:()=>mix([...mix(Z).slice(0,4).map(zq),...mix(G).slice(0,6).map(g=>g())])},
+ {id:'pruefung',n:'Prüfung',d:'14 gemischte Fragen mit Note',fb:musterFig,gen:()=>mix([0,1,2,3,4,5,6].flatMap(i=>build(ST[i]).slice(0,2)))}
+];
+function build(st){return st.gen().map(q=>{if(!q.fig)q.fig=st.fb();return q})}
+const note=p=>p>=92?[1,'sehr gut']:p>=81?[2,'gut']:p>=67?[3,'befriedigend']:p>=50?[4,'ausreichend']:p>=30?[5,'mangelhaft']:[6,'ungenügend'];
+
+/* ---------- Spielzustand ---------- */
+const KEY='normgerecht-bestwerte';
+let best={};try{best=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){best={}}
+const saveBest=()=>{try{localStorage.setItem(KEY,JSON.stringify(best))}catch(e){}};
+let S=null;
+const stn=()=>ST.find(x=>x.id===S.st)||ST[0];
+const cur=()=>S.qs[S.i];
+const num=n=>n.toLocaleString('de-DE');
+function start(id){const st=ST.find(x=>x.id===id)||ST[0];S={st:st.id,qs:build(st),i:0,score:0,streak:0,right:0,done:false,pick:null,gain:0,log:[],fin:false,saved:false};render()}
+function render(){const fin=S.fin;$('spiel').hidden=fin;$('erg').hidden=!fin;if(fin)result();else show();hud()}
+function show(){const q=cur(),F=$('fig');
+ F.innerHTML=q.fig;F.classList.toggle('clk',q.t==='click');
+ $('frage').innerHTML=q.p;$('hint').textContent=q.sub||'';$('hint').hidden=!q.sub;
+ const o=$('opts');o.className='opts'+(q.g?' gopts g'+q.g:'');
+ const LB=q.num?'12345':'ABCDE';
+ o.innerHTML=q.t==='mc'?q.o.map((x,i)=>`<button class="opt${q.g?' gt':''}" data-i="${i}"${q.g?` aria-label="Zeichnung ${LB[i]}"`:''}><span class="lt">${LB[i]}</span><span class="ot">${x.h}</span>${q.g?`<span class="rl">${x.l}</span>`:''}</button>`).join(''):'';
+ $('fb').hidden=true;$('weiter').hidden=true;
+ if(S.done)paint()}
+function mark(keys,cls){const F=$('fig');keys.forEach(k=>F.querySelectorAll(`[data-k="${k}"]`).forEach(n=>n.classList.add(cls)))}
+function setHv(k){const F=$('fig');F.querySelectorAll('.hv').forEach(n=>n.classList.remove('hv'));if(k)F.querySelectorAll(`[data-k="${k}"]`).forEach(n=>n.classList.add('hv'))}
+function paint(){const q=cur(),ok=S.log[S.i]===1,p=S.pick;
+ if(q.t==='mc'){const o=$('opts');o.classList.add('rv');[...o.children].forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('ok');else if(i===p)b.classList.add('bad')});if(q.fig2)$('fig').innerHTML=q.fig2}
+ else{const F=$('fig');if(q.fig2)F.innerHTML=q.fig2;F.classList.remove('clk');setHv(null);mark(q.a,'hk');if(!ok)mark([p],'hb')}
+ const fb=$('fb');fb.className='fb'+(ok?'':' bad');fb.hidden=false;
+ fb.innerHTML=`<p class="vd">${ok?`✓ Richtig! <span>+${S.gain} Punkte</span>`:'✗ Leider falsch.'}</p>`+(!ok&&q.t==='click'?`<p>Du hast ${q.nm[p]||q.nmd||'etwas anderes'} angeklickt. Richtig ist: <strong>${q.ans}</strong>.</p>`:'')+(!ok&&q.t==='mc'&&!q.g?`<p>Richtig ist: <strong>${q.ans}</strong></p>`:'')+`<p>${q.e}</p>`;
+ const w=$('weiter');w.hidden=false;w.textContent=S.i+1<S.qs.length?'Weiter':'Zur Auswertung'}
+function answer(p){if(!S||S.done||S.fin)return;const q=cur(),ok=q.t==='mc'?p===q.a:q.a.includes(p);
+ S.done=true;S.pick=p;S.gain=0;
+ if(ok){S.gain=100+Math.min(S.streak,5)*20;S.streak++;S.right++;S.score+=S.gain}else S.streak=0;
+ S.log.push(ok?1:0);paint();hud();try{$('weiter').focus({preventScroll:true})}catch(e){}}
+function next(){if(!S.done)return;S.i++;S.done=false;S.pick=null;S.gain=0;
+ if(S.i>=S.qs.length){S.i=S.qs.length-1;S.done=true;S.fin=true;if(!S.saved){if(S.score>(best[S.st]||0)){best[S.st]=S.score;saveBest()}S.saved=true}}
+ render();const top=$('fin-anker').getBoundingClientRect().top;if(top<0)$('fin-anker').scrollIntoView({block:'start'})}
+function stamp(n,w){return svg('0 0 200 200',`<g transform="rotate(-9 100 100)"><circle class="st" cx="100" cy="100" r="88"/><circle class="st st2" cx="100" cy="100" r="78"/><text class="stt" x="100" y="62">GEPRÜFT</text><text class="stn" x="100" y="132">${n}</text><text class="stw" x="100" y="160">${w}</text></g>`,'stamp')}
+function result(){const st=stn(),n=S.qs.length,pct=Math.round(S.right/n*100),[nt,wd]=note(pct),idx=ST.indexOf(st),nx=ST[(idx+1)%ST.length];
+ const wrong=S.qs.map((q,i)=>[q,i]).filter(([,i])=>!S.log[i]);
+ const rev=wrong.length?`<h3>Das solltest du dir noch einmal ansehen</h3><ul class="rvl">${wrong.map(([q])=>`<li><p class="rq">${q.p}</p><p><strong>Richtig:</strong> ${q.ans}</p><p class="re">${q.e}</p></li>`).join('')}</ul>`:'<p class="perfekt">Alles richtig. Normgerecht gezeichnet!</p>';
+ $('erg').innerHTML=`<div class="stp">${stamp(nt,wd)}</div><div><h2 class="frage">Auswertung: ${st.n}</h2><div class="kz"><div><b>${S.right} / ${n}</b><span>richtig</span></div><div><b>${num(S.score)}</b><span>Punkte${best[S.st]===S.score&&S.score>0?', neuer Bestwert':''}</span></div><div><b>${pct} %</b><span>Note ${nt}</span></div></div>${rev}<div class="act"><button class="btn" id="again">Nochmal spielen</button><button class="btn alt" id="nxt">${st.id==='pruefung'?'Zurück zu Pos. 1':'Weiter zu '+nx.n}</button></div></div>`;
+ $('again').onclick=()=>start(S.st);$('nxt').onclick=()=>start(nx.id)}
+function hud(){const st=stn(),n=S.qs.length,i=Math.min(S.i,n-1),idx=ST.indexOf(st);
+ $('sfName').textContent=st.n;$('sfNr').textContent=`TZ-${idx+1}-${String(i+1).padStart(3,'0')}`;$('sfBlatt').textContent=`${i+1} / ${n}`;
+ $('sfPkt').textContent=num(S.score);$('sfSer').textContent=S.streak?S.streak+' ×':'–';$('sfBest').textContent=best[st.id]?num(best[st.id]):'–';
+ $('bars').innerHTML=S.qs.map((_,k)=>`<i class="${k<S.log.length?(S.log[k]?'r':'f'):k===S.i?'cur':''}"></i>`).join('');
+ $('pt').textContent=`Frage ${i+1} von ${n}, ${num(S.score)} Punkte`;
+ document.querySelectorAll('.tab').forEach(b=>{const s=ST.find(x=>x.id===b.dataset.id);if(!s)return;const on=s.id===S.st;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');b.querySelector('.tb').textContent=best[s.id]?'Bestwert '+num(best[s.id]):s.d})}
+
+/* ---------- Ereignisse ---------- */
+const anchor=document.createElement('span');anchor.id='fin-anker';$('spiel').before(anchor);
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)answer(+b.dataset.i)});
+$('fig').addEventListener('click',e=>{if(!S||S.done||cur().t!=='click')return;const t=e.target.closest('[data-k]');if(t)answer(t.dataset.k)});
+$('fig').addEventListener('pointerover',e=>{if(!S||S.done||cur().t!=='click')return;const t=e.target.closest('[data-k]');setHv(t?t.dataset.k:null)});
+$('fig').addEventListener('pointerleave',()=>setHv(null));
+$('weiter').addEventListener('click',next);
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)start(b.dataset.id)});
+document.addEventListener('keydown',e=>{if(!S||S.fin||e.altKey||e.ctrlKey||e.metaKey)return;const q=cur();
+ if(!S.done&&q.t==='mc'&&/^[1-5]$/.test(e.key)){const i=+e.key-1;if(i<q.o.length){e.preventDefault();answer(i)}}
+ else if(S.done&&e.key==='Enter'&&document.activeElement!==$('weiter')&&!(document.activeElement&&document.activeElement.closest('.tab,.btn'))){e.preventDefault();next()}});
+$('sfDat').textContent=new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+
+window.claude?.hot?.snapshot?.(()=>S);
+const boot=d=>{if(d&&Array.isArray(d.qs)&&d.qs.length&&ST.some(x=>x.id===d.st)){S=d;render()}else start('linien')};
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
