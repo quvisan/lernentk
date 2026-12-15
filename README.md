@@ -1,6 +1,6 @@
 # lernentk
 
-**Normgerecht** – ein Lernspiel zu den Grundlagen des Technischen Zeichnens. Das ganze Spiel steckt in einer einzigen Datei: `index.html`. Es braucht keine Installation und keinen Server.
+**Normgerecht** – ein Lernspiel zu den Grundlagen des Technischen Zeichnens. Das Spiel steckt in `index.html`, die Prüfung in `pruefung.html`. Beide brauchen keine Installation und keinen Server.
 
 ## Spielen
 
@@ -18,7 +18,12 @@
 | 5 | Maßstab & Blatt | Maßstab rechnen, A-Formate, Normschrift, Schriftfeld |
 | 6 | Schnitte & Gewinde | Schraffur, Halbschnitt, Gewindedarstellung |
 | 7 | IHK-Training | Prüfungszeichnung, Passungen, Toleranzen, Werkstoffe, Normteile |
-| – | Prüfung | 14 gemischte Fragen mit Note nach dem IHK-Punkteschlüssel |
+
+## Prüfung
+
+Die Prüfung hat eine eigene Seite: `pruefung.html`, online unter `https://quvisan.github.io/lernentk/pruefung.html`. Sie stellt 14 gemischte Fragen aus allen sieben Stationen und gibt eine Note nach dem IHK-Punkteschlüssel.
+
+`pruefung.html` enthält dieselben Fragen-Bausteine wie `index.html`. Wer Aufgaben ändert oder ergänzt, sollte das in beiden Dateien tun.
 
 Ansichten, Körper und Rechenaufgaben werden bei jedem Durchgang neu erzeugt. Bestwerte speichert der Browser lokal.
 

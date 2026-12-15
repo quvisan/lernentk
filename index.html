@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lernspiel Technisches Zeichnen</title>
-<meta name="claude:search" content="Ein Lernspiel zu den Grundlagen des Technischen Zeichnens im Look eines Zeichenblatts mit Rahmen, Zoneneinteilung und Schriftfeld als Punktetafel. Man erkennt Linienarten in einer Zeichnung, ordnet Ansichten nach Projektionsmethode 1 zu, trainiert Raumvorstellung mit gedrehten Körpern, markierten Flächen und fehlerhaften Dreitafelprojektionen, findet Bemaßungsfehler, rechnet mit Maßstäben und Papierformaten und lernt Schnitte und Gewinde. Ein IHK-Training bietet eigene Übungsaufgaben im Prüfungsstil zu Prüfungszeichnung, Passungen, Toleranzen, Werkstoffen und Normteilen. Quiz mit Punkten, Serienbonus und Note.">
+<meta name="claude:search" content="Ein Lernspiel zu den Grundlagen des Technischen Zeichnens im Look eines Zeichenblatts mit Rahmen, Zoneneinteilung und Schriftfeld als Punktetafel. Man erkennt Linienarten in einer Zeichnung, ordnet Ansichten nach Projektionsmethode 1 zu, trainiert Raumvorstellung mit gedrehten Körpern, markierten Flächen und fehlerhaften Dreitafelprojektionen, findet Bemaßungsfehler, rechnet mit Maßstäben und Papierformaten und lernt Schnitte und Gewinde. Ein IHK-Training bietet eigene Übungsaufgaben im Prüfungsstil zu Prüfungszeichnung, Passungen, Toleranzen, Werkstoffen und Normteilen. Quiz mit Punkten, Serienbonus und Note; die Prüfung mit 14 gemischten Fragen hat eine eigene Seite.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
@@ -59,7 +59,7 @@ h1{margin:0;font:700 clamp(34px,4.4vw,50px)/1.05 var(--cond);letter-spacing:-.01
 .sub{margin:6px 0 0;color:var(--soft);max-width:32ch}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1.5px solid var(--ink)}
 .tab{display:grid;gap:1px;align-content:start;text-align:left;padding:8px 12px;min-height:58px;background:var(--paper);border:0;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);cursor:pointer}
-.tab:nth-child(4n){border-right:0}.tab:nth-child(n+5){border-bottom:0}
+.tab:nth-child(4n){border-right:0}.tab:nth-child(n+5){border-bottom:0}.tab:nth-child(7){grid-column:span 2;border-right:0}
 .tab .pos{font:500 13px/1.2 var(--cond);color:var(--soft)}.tab .tn{font:600 18px/1.15 var(--cond)}.tab .tb{font-size:13px;line-height:1.3;color:var(--soft)}
 .tab:hover{background:var(--tint)}.tab.on{background:var(--ink);color:var(--paper)}.tab.on .pos,.tab.on .tb{color:inherit;opacity:.78}
 .tab:focus-visible{outline:3px solid var(--blue);outline-offset:-4px}
@@ -75,7 +75,6 @@ h1{margin:0;font:700 clamp(34px,4.4vw,50px)/1.05 var(--cond);letter-spacing:-.01
   <button class="tab" data-id="massstab"><span class="pos">Pos. 5</span><span class="tn">Maßstab &amp; Blatt</span><span class="tb">Rechnen, Formate, Schrift</span></button>
   <button class="tab" data-id="schnitte"><span class="pos">Pos. 6</span><span class="tn">Schnitte &amp; Gewinde</span><span class="tb">Schraffur, Halbschnitt, Gewinde</span></button>
   <button class="tab" data-id="ihk"><span class="pos">Pos. 7</span><span class="tn">IHK-Training</span><span class="tb">Aufgaben im Prüfungsstil</span></button>
-  <button class="tab" data-id="pruefung"><span class="pos">Gesamt</span><span class="tn">Prüfung</span><span class="tb">14 gemischte Fragen mit Note</span></button>
  </nav>
 </header>
 
@@ -710,7 +709,6 @@ const ST=[
  {id:'massstab',n:'Maßstab & Blatt',d:'Rechnen, Formate, Schrift',fb:formatFig,gen:()=>mix([calcDrawn(),calcReal(),nennmass(),chooseScale(),fmtQ(),pick([fmtCount,fmtArea,fmtRatio])(),pick([schriftQ,vergrQ])(),feldQ()])},
  {id:'schnitte',n:'Schnitte & Gewinde',d:'Schraffur, Halbschnitt, Gewinde',fb:halbFig,gen:()=>mix(SMC).slice(0,8).map(g=>g())},
  {id:'ihk',n:'IHK-Training',d:'Aufgaben im Prüfungsstil',fb:aufgabenFig,gen:()=>mix([...mix(Z).slice(0,4).map(zq),...mix(G).slice(0,6).map(g=>g())])},
- {id:'pruefung',n:'Prüfung',d:'14 gemischte Fragen mit Note',fb:musterFig,gen:()=>mix([0,1,2,3,4,5,6].flatMap(i=>build(ST[i]).slice(0,2)))}
 ];
 function build(st){return st.gen().map(q=>{if(!q.fig)q.fig=st.fb();return q})}
 const note=p=>p>=92?[1,'sehr gut']:p>=81?[2,'gut']:p>=67?[3,'befriedigend']:p>=50?[4,'ausreichend']:p>=30?[5,'mangelhaft']:[6,'ungenügend'];
@@ -752,7 +750,7 @@ function stamp(n,w){return svg('0 0 200 200',`<g transform="rotate(-9 100 100)">
 function result(){const st=stn(),n=S.qs.length,pct=Math.round(S.right/n*100),[nt,wd]=note(pct),idx=ST.indexOf(st),nx=ST[(idx+1)%ST.length];
  const wrong=S.qs.map((q,i)=>[q,i]).filter(([,i])=>!S.log[i]);
  const rev=wrong.length?`<h3>Das solltest du dir noch einmal ansehen</h3><ul class="rvl">${wrong.map(([q])=>`<li><p class="rq">${q.p}</p><p><strong>Richtig:</strong> ${q.ans}</p><p class="re">${q.e}</p></li>`).join('')}</ul>`:'<p class="perfekt">Alles richtig. Normgerecht gezeichnet!</p>';
- $('erg').innerHTML=`<div class="stp">${stamp(nt,wd)}</div><div><h2 class="frage">Auswertung: ${st.n}</h2><div class="kz"><div><b>${S.right} / ${n}</b><span>richtig</span></div><div><b>${num(S.score)}</b><span>Punkte${best[S.st]===S.score&&S.score>0?', neuer Bestwert':''}</span></div><div><b>${pct} %</b><span>Note ${nt}</span></div></div>${rev}<div class="act"><button class="btn" id="again">Nochmal spielen</button><button class="btn alt" id="nxt">${st.id==='pruefung'?'Zurück zu Pos. 1':'Weiter zu '+nx.n}</button></div></div>`;
+ $('erg').innerHTML=`<div class="stp">${stamp(nt,wd)}</div><div><h2 class="frage">Auswertung: ${st.n}</h2><div class="kz"><div><b>${S.right} / ${n}</b><span>richtig</span></div><div><b>${num(S.score)}</b><span>Punkte${best[S.st]===S.score&&S.score>0?', neuer Bestwert':''}</span></div><div><b>${pct} %</b><span>Note ${nt}</span></div></div>${rev}<div class="act"><button class="btn" id="again">Nochmal spielen</button><button class="btn alt" id="nxt">${'Weiter zu '+nx.n}</button></div></div>`;
  $('again').onclick=()=>start(S.st);$('nxt').onclick=()=>start(nx.id)}
 function hud(){const st=stn(),n=S.qs.length,i=Math.min(S.i,n-1),idx=ST.indexOf(st);
  $('sfName').textContent=st.n;$('sfNr').textContent=`TZ-${idx+1}-${String(i+1).padStart(3,'0')}`;$('sfBlatt').textContent=`${i+1} / ${n}`;
